@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ascend 90 — 90-Day Discipline Challenge</title>
+  <meta name="description" content="Set your exact start date and time and track a full 90-day discipline challenge with live countdowns, 90 unique daily rewards, milestones, journal, and urge SOS breathing tools." />
+
+  <!-- PWA & Home Screen App Meta -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#0f172a" id="meta-theme-color" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ascend 90" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #0b1120;
+      --card: #111a2e;
+      --content: #16223a;
+      --border: #24324f;
+      --card-border: #1e2b45;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #14b8a6;
+      --primary-foreground: #042f2e;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f43f5e;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 10px 28px -18px rgba(0, 0, 0, 0.55);
+    }
+
+    html.light {
+      color-scheme: light;
+      --background: #f4f6f9;
+      --card: #ffffff;
+      --content: #f8fafc;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #0f766e;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #e11d48;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px -16px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100%;
+    }
+
+    button, input, textarea { font-family: inherit; }
+    .hidden { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .container {
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    }
+
+    .stack-5 > * + * { margin-top: 20px; }
+    .stack-4 > * + * { margin-top: 16px; }
+    .stack-3 > * + * { margin-top: 12px; }
+    .stack-2 > * + * { margin-top: 8px; }
+    .stack-1 > * + * { margin-top: 4px; }
+
+    .surface-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+    .surface-subtle {
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: #0f172a;
+    }
+    .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease, opacity 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; transform: none !important; }
+    .btn-lg { font-size: 14px; padding: 12px 22px; border-radius: 12px; }
+    .btn-icon { padding: 8px; }
+    .btn-full { width: 100%; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.99); }
+
+    .btn-secondary {
+      background: var(--content);
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 8%, var(--content));
+    }
+
+    .btn-warning-outline {
+      background: color-mix(in srgb, var(--warning) 14%, var(--card));
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 45%, var(--border));
+    }
+    .btn-warning-outline:hover { border-color: var(--warning); }
+
+    .btn-danger-outline {
+      background: var(--content);
+      color: var(--error);
+      border-color: color-mix(in srgb, var(--error) 40%, var(--border));
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--muted-foreground);
+      text-decoration: underline;
+    }
+    .link-btn:hover { color: var(--foreground); }
+
+    /* Chips */
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted-foreground);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .chip:hover { color: var(--foreground); border-color: color-mix(in srgb, var(--primary) 50%, var(--border)); }
+    .chip.active {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Typography helpers */
+    .kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--primary); margin: 0; }
+    .muted { color: var(--muted-foreground); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .text-lg { font-size: 18px; }
+    .text-xl { font-size: 20px; }
+    .text-2xl { font-size: 24px; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+    .leading-relaxed { line-height: 1.55; }
+
+    /* Inputs */
+    label.field { display: block; }
+    label.field span.lbl { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; color: var(--foreground); }
+    input[type="date"], input[type="time"], input[type="text"], textarea {
+      width: 100%;
+      background: var(--background);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    input[type="date"]:focus, input[type="time"]:focus, input[type="text"]:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+    textarea { resize: none; }
+
+    /* Setup Layout */
+    .setup-wrap { max-width: 680px; margin: 0 auto; }
+    .setup-card { padding: 24px; }
+    .setup-card h2 { margin: 6px 0 8px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .preview-box { padding: 16px; }
+    .preview-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted-foreground); }
+    .preview-divider { padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground); margin: 0; }
+    .setup-foot { display: flex; flex-direction: column; gap: 12px; }
+    .pillar { padding: 16px; }
+    .pillar h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+    .pillar p { margin: 0; font-size: 12px; color: var(--muted-foreground); line-height: 1.5; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted-foreground);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 0 2px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--foreground); }
+    .tab-btn.active { color: var(--foreground); border-bottom-color: var(--primary); font-weight: 600; }
+    .nav-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--warning) 20%, transparent);
+      color: var(--warning);
+    }
+
+    /* Alert bars */
+    .banner {
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .banner-success {
+      border: 1px solid color-mix(in srgb, var(--success) 55%, var(--border));
+      background: color-mix(in srgb, var(--success) 10%, var(--card));
+    }
+    .banner-warning {
+      border: 1px solid color-mix(in srgb, var(--warning) 48%, var(--border));
+      background: color-mix(in srgb, var(--warning) 13%, var(--card));
+    }
+
+    /* Hero card */
+    .hero-card { padding: 22px; }
+    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center; }
+    .ring-wrap { display: flex; flex-direction: column; align-items: center; }
+    .ring-box { position: relative; width: 212px; height: 212px; display: flex; align-items: center; justify-content: center; }
+    .ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .ring-track { stroke: color-mix(in srgb, var(--foreground) 12%, transparent); }
+    .ring-fill { stroke: var(--primary); transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .ring-fill.complete { stroke: var(--success); }
+    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 12px; }
+    .ring-day { font-size: 48px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; margin: 4px 0; }
+    .hero-timer { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0; }
+    .stat-box { padding: 11px 13px; }
+    .kpi-card { padding: 16px; }
+    .kpi-val { font-size: 24px; font-weight: 700; line-height: 1.2; margin-top: 4px; }
+
+    /* Progress Bar */
+    .bar-bg { height: 10px; width: 100%; border-radius: 999px; background: color-mix(in srgb, var(--foreground) 10%, transparent); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width 0.5s ease; }
+    .phase-labels { display: grid; grid-template-columns: repeat(4, 1fr); font-size: 12px; color: var(--muted-foreground); margin-top: 4px; }
+    .phase-labels .mid { text-align: center; }
+    .phase-labels .end { text-align: right; }
+
+    /* Quote */
+    .quote-row { padding-top: 14px; border-top: 1px solid var(--border); display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .quote-row blockquote { margin: 0; }
+    .quote-row p { margin: 0; font-size: 14px; font-weight: 500; font-style: italic; line-height: 1.45; }
+    .quote-row footer { margin-top: 4px; font-size: 12px; color: var(--muted-foreground); }
+
+    /* Cards & Spotlights */
+    .pad-card { padding: 20px; }
+    .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .flex-row { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--primary) 15%, transparent);
+      color: var(--primary);
+    }
+    .pill-warning { background: color-mix(in srgb, var(--warning) 20%, transparent); color: var(--warning); }
+
+    /* Rewards Grid */
+    .controls-row { display: flex; flex-direction: column; gap: 10px; }
+    .filter-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .filter-strip::-webkit-scrollbar { display: none; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12px; color: var(--muted-foreground); padding-top: 10px; border-top: 1px solid var(--border); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .dot-sq { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    .rewards-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .reward-tile {
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      border-radius: 12px;
+      padding: 8px 4px;
+      min-height: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .reward-tile:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .reward-tile.claimed { background: color-mix(in srgb, var(--success) 13%, var(--card)); border-color: color-mix(in srgb, var(--success) 55%, var(--border)); }
+    .reward-tile.ready { background: color-mix(in srgb, var(--warning) 16%, var(--card)); border-color: color-mix(in srgb, var(--warning) 70%, var(--border)); animation: subtlePulse 2.4s ease-in-out infinite; }
+    .reward-tile.active-day { background: color-mix(in srgb, var(--primary) 12%, var(--card)); border-color: var(--primary); }
+    .reward-tile.locked { opacity: 0.72; }
+
+    @keyframes subtlePulse {
+      0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning) 30%, transparent); }
+      50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--warning) 10%, transparent); }
+    }
+
+    /* Milestones */
+    .milestone-row { padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+    .milestone-badge { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+
+    /* Breathing SOS */
+    .sos-center { display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .breath-stage { width: 176px; height: 176px; display: flex; align-items: center; justify-content: center; margin: 12px 0; }
+    .breath-orb {
+      width: 112px; height: 112px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 1s ease-in-out;
+      background: radial-gradient(circle at 35% 35%, color-mix(in srgb, var(--primary) 45%, var(--card)), color-mix(in srgb, var(--primary) 14%, var(--card)));
+      border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border));
+    }
+    .sos-steps { margin: 0; padding: 0; list-style: none; }
+    .sos-steps li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.45; }
+    .step-num { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; margin-top: 1px; background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .modal-panel {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      animation: modalIn 0.18s ease-out;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Install Guide steps */
+    .install-card { padding: 14px; }
+    .install-card h4 { margin: 0 0 6px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .install-card ol { margin: 0; padding-left: 18px; font-size: 12px; color: var(--muted-foreground); line-height: 1.65; }
+
+    /* Confetti + Toast */
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 50; width: 100%; height: 100%; }
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-color: color-mix(in srgb, var(--success) 55%, var(--border));
+      animation: toastIn 0.2s ease-out;
+      white-space: nowrap;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 640px) {
+      .container { padding: calc(28px + env(safe-area-inset-top)) 24px 64px; }
+      .setup-card { padding: 32px; }
+      .setup-card h2 { font-size: 28px; }
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .setup-foot { flex-direction: row; align-items: center; justify-content: space-between; }
+      .hero-card { padding: 28px; }
+      .hero-timer { font-size: 30px; }
+      .controls-row { flex-direction: row; align-items: center; justify-content: space-between; }
+      .search-input { width: 210px !important; flex-shrink: 0; }
+      .rewards-grid { grid-template-columns: repeat(6, 1fr); gap: 10px; }
+      .milestone-row { flex-direction: row; align-items: center; justify-content: space-between; }
+      .milestone-progress { width: 150px; flex-shrink: 0; }
+    }
+    @media (min-width: 820px) {
+      .hero-grid { grid-template-columns: 5fr 7fr; gap: 28px; }
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .rewards-grid { grid-template-columns: repeat(10, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container stack-5">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <img src="./icons/icon-192.png" alt="Ascend 90 Icon" />
+        </div>
+        <div style="min-width:0;">
+          <h1>Ascend 90</h1>
+          <p>90-Day Discipline &amp; Self-Mastery Challenge</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-install-app" type="button" class="btn btn-warning-outline" title="Add Ascend 90 to your home screen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 21h14" />
+          </svg>
+          <span id="install-btn-label">Add to Home Screen</span>
+        </button>
+
+        <button id="btn-theme-toggle" type="button" class="btn btn-secondary btn-icon" aria-label="Toggle light or dark theme" title="Toggle theme">
+          <svg id="theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="theme-icon-moon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+
+        <div id="header-actions" class="hidden flex-row">
+          <button id="btn-sos-quick" type="button" class="btn btn-secondary">Urge SOS</button>
+          <button id="btn-edit-schedule" type="button" class="btn btn-secondary">Edit Date</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- SETUP VIEW -->
+    <section id="setup-view" class="hidden stack-4">
+      <div class="surface-card setup-card setup-wrap stack-5">
+        <div class="stack-2">
+          <p class="kicker">Begin Your Reset</p>
+          <h2>Set your start date &amp; time. We’ll lock in the next 90 days.</h2>
+          <p class="text-sm muted leading-relaxed" style="margin:0;">
+            Every hour counts. Enter when your commitment begins—right now, earlier today, or a streak already underway—and Ascend 90 automatically calculates your exact Day 90 finish line and unlocks 90 unique daily rewards.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <label class="field">
+            <span class="lbl">Start Date</span>
+            <input id="setup-date" type="date" class="tabular-nums" />
+          </label>
+          <label class="field">
+            <span class="lbl">Start Time</span>
+            <input id="setup-time" type="time" class="tabular-nums" />
+          </label>
+        </div>
+
+        <div class="preset-row">
+          <span class="text-xs muted">Quick set:</span>
+          <button type="button" data-preset="now" class="preset-btn chip">Right Now</button>
+          <button type="button" data-preset="today-start" class="preset-btn chip">Today 12:00 AM</button>
+          <button type="button" data-preset="yesterday" class="preset-btn chip">Yesterday</button>
+          <button type="button" data-preset="week-ago" class="preset-btn chip">7 Days Ago</button>
+        </div>
+
+        <div class="surface-subtle preview-box stack-3">
+          <div class="preview-head">
+            <span>Auto-Calculated 90-Day Window</span>
+            <span style="color:var(--primary);">90 Days · 2,160 Hours</span>
+          </div>
+          <div class="grid-2">
+            <div>
+              <div class="text-xs muted">Starts</div>
+              <div id="setup-preview-start" class="text-sm font-semibold tabular-nums" style="margin-top:2px;">—</div>
+            </div>
+            <div>
+              <div class="text-xs muted">Finishes (Day 90)</div>
+              <div id="setup-preview-end" class="text-sm font-semibold tabular-nums" style="margin-top:2px; color:var(--success);">—</div>
+            </div>
+          </div>
+          <p id="setup-preview-status" class="preview-divider">—</p>
+        </div>
+
+        <label class="field">
+          <span class="lbl">Your Personal “Why” <span class="muted" style="font-weight:400;">(optional — shown during tough moments)</span></span>
+          <input id="setup-why" type="text" maxlength="160" placeholder="e.g., Sharper focus, genuine confidence, and honoring the person I'm becoming." />
+        </label>
+
+        <div class="setup-foot">
+          <span class="text-xs muted">Saves locally on your device &amp; works completely offline.</span>
+          <button id="btn-start-challenge" type="button" class="btn btn-primary btn-lg">Lock In 90 Days</button>
+        </div>
+      </div>
+
+      <div class="setup-wrap grid-3">
+        <div class="surface-subtle pillar">
+          <h3>Exact 90-Day Clock</h3>
+          <p>Auto-calculates 2,160 hours to the second from your chosen date and time.</p>
+        </div>
+        <div class="surface-subtle pillar">
+          <h3>90 Unique Daily Rewards</h3>
+          <p>Every day unlocks a badge, XP, motivational note, and editable real-life reward.</p>
+        </div>
+        <div class="surface-subtle pillar">
+          <h3>Offline Home-Screen App</h3>
+          <p>Install directly on iPhone, Android, or desktop for instant full-screen access.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN APP VIEW -->
+    <main id="app-view" class="hidden stack-5">
+      <nav class="tabs" aria-label="Primary sections">
+        <button type="button" data-tab="overview" class="tab-btn active">Overview</button>
+        <button type="button" data-tab="rewards" class="tab-btn">
+          <span>90 Daily Rewards</span>
+          <span id="nav-ready-badge" class="nav-badge hidden tabular-nums">0</span>
+        </button>
+        <button type="button" data-tab="milestones" class="tab-btn">Milestones</button>
+        <button type="button" data-tab="sos" class="tab-btn">Urge SOS &amp; Journal</button>
+      </nav>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="stack-5">
+        <div id="completion-banner" class="hidden banner banner-success">
+          <div class="stack-1">
+            <div class="kicker" style="color:var(--success);">90 Days Complete</div>
+            <h2 class="text-xl font-bold" style="margin:0;">You conquered the full 90-day commitment.</h2>
+            <p class="text-sm muted" style="margin:0;">Claim any remaining rewards and start a fresh 90-day cycle whenever you’re ready.</p>
+          </div>
+          <button id="btn-new-cycle" type="button" class="btn btn-primary">Start New 90 Days</button>
+        </div>
+
+        <div id="ready-rewards-bar" class="hidden banner banner-warning">
+          <div class="flex-row">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--warning)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <span id="ready-rewards-text" class="text-sm font-semibold">You have daily rewards ready to claim!</span>
+          </div>
+          <div class="flex-row">
+            <button id="btn-claim-all-top" type="button" class="btn btn-primary">Claim All</button>
+            <button id="btn-go-rewards-top" type="button" class="btn btn-secondary">View Grid</button>
+          </div>
+        </div>
+
+        <div class="surface-card hero-card">
+          <div class="hero-grid">
+            <div class="ring-wrap">
+              <div class="ring-box">
+                <svg class="ring-svg" viewBox="0 0 200 200" aria-hidden="true">
+                  <circle class="ring-track" cx="100" cy="100" r="86" stroke-width="11" fill="none" />
+                  <circle id="hero-ring-fill" class="ring-fill" cx="100" cy="100" r="86" stroke-width="11" fill="none" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35" />
+                </svg>
+                <div class="ring-center">
+                  <span id="hero-ring-label" class="kicker muted">Day</span>
+                  <span id="hero-day-big" class="ring-day tabular-nums">1</span>
+                  <span id="hero-of-label" class="text-xs muted tabular-nums">of 90 · 0.0%</span>
+                </div>
+              </div>
+              <div id="hero-phase-label" class="text-xs font-semibold" style="margin-top:8px; color:var(--primary);">Phase 1: Ignition</div>
+            </div>
+
+            <div class="stack-4">
+              <div>
+                <div id="hero-status-heading" class="kicker muted">Time Elapsed</div>
+                <div id="hero-live-elapsed" class="hero-timer tabular-nums">00d : 00h : 00m : 00s</div>
+                <p id="hero-live-remaining" class="text-xs muted tabular-nums" style="margin:0;">90d 00h 00m remaining until Day 90 completion</p>
+              </div>
+
+              <div class="grid-2">
+                <div class="surface-subtle stat-box">
+                  <div class="text-xs muted">Challenge Started</div>
+                  <div id="overview-start-str" class="text-xs font-semibold tabular-nums" style="margin-top:3px;">—</div>
+                </div>
+                <div class="surface-subtle stat-box">
+                  <div class="text-xs muted">90-Day Target</div>
+                  <div id="overview-end-str" class="text-xs font-semibold tabular-nums" style="margin-top:3px; color:var(--success);">—</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex-between text-xs muted" style="margin-bottom:6px;">
+                  <span>Progress through 90 days</span>
+                  <span id="overview-pct-text" class="tabular-nums font-semibold" style="color:var(--foreground);">0.0%</span>
+                </div>
+                <div class="bar-bg">
+                  <div id="overview-progress-bar" class="bar-fill" style="width:0%;"></div>
+                </div>
+                <div class="phase-labels">
+                  <span>Ignition</span>
+                  <span class="mid">Resilience</span>
+                  <span class="mid">Clarity</span>
+                  <span class="end">Mastery</span>
+                </div>
+              </div>
+
+              <div class="quote-row">
+                <blockquote>
+                  <p id="daily-quote-text">“Discipline is choosing between what you want now and what you want most.”</p>
+                  <footer id="daily-quote-author">— Abraham Lincoln</footer>
+                </blockquote>
+                <button id="btn-shuffle-quote" type="button" class="btn btn-secondary btn-icon" aria-label="Next motivational quote">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10" />
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <div class="surface-card kpi-card">
+            <div class="text-xs muted">Rewards Claimed</div>
+            <div class="kpi-val tabular-nums"><span id="stat-claimed">0</span> <span class="text-xs muted" style="font-weight:500;">/ 90</span></div>
+          </div>
+          <div class="surface-card kpi-card">
+            <div class="text-xs muted">Total XP Earned</div>
+            <div id="stat-xp" class="kpi-val tabular-nums">0</div>
+          </div>
+          <div class="surface-card kpi-card">
+            <div class="text-xs muted">Current Rank</div>
+            <div id="stat-rank" class="kpi-val" style="font-size:20px; color:var(--primary);">Initiate</div>
+          </div>
+          <div class="surface-card kpi-card">
+            <div class="text-xs muted">Days Remaining</div>
+            <div id="stat-remaining" class="kpi-val tabular-nums">90</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="surface-card pad-card stack-4" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="stack-3">
+              <div class="flex-between">
+                <span id="spotlight-kicker" class="kicker">Next Daily Reward</span>
+                <span id="spotlight-xp" class="pill tabular-nums">+40 XP</span>
+              </div>
+              <div>
+                <h3 id="spotlight-title" class="text-lg font-bold" style="margin:0;">Day 1 — First Spark</h3>
+                <p id="spotlight-insight" class="text-sm muted leading-relaxed" style="margin:6px 0 0;">—</p>
+              </div>
+              <div class="surface-subtle stat-box">
+                <div class="text-xs font-semibold muted">Reward Idea</div>
+                <div id="spotlight-reward-idea" class="text-sm font-semibold" style="margin-top:3px;">—</div>
+              </div>
+            </div>
+            <div class="flex-between">
+              <span id="spotlight-timer" class="text-xs muted tabular-nums">Unlocks in —</span>
+              <button id="btn-spotlight-action" type="button" class="btn btn-primary">View Day</button>
+            </div>
+          </div>
+
+          <div class="surface-card pad-card stack-4" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="stack-3">
+              <div class="flex-between">
+                <span class="kicker" style="color:var(--success);">Daily Pledge</span>
+                <span id="pledge-streak-label" class="text-xs muted tabular-nums">0 check-ins</span>
+              </div>
+              <h3 class="text-lg font-bold" style="margin:0;">Lock in today’s commitment</h3>
+              <div class="surface-subtle stat-box">
+                <div class="text-xs font-semibold muted">Your “Why”</div>
+                <p id="overview-why-text" class="text-sm leading-relaxed" style="margin:3px 0 0;">Showing up every day builds unshakable self-trust.</p>
+              </div>
+            </div>
+            <div class="flex-between">
+              <span id="pledge-status-text" class="text-xs muted">Earn +15 bonus XP each day you pledge.</span>
+              <button id="btn-daily-pledge" type="button" class="btn btn-primary">Pledge Today (+15 XP)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: 90 DAILY REWARDS -->
+      <section id="tab-rewards" class="hidden">
+        <div class="surface-card pad-card stack-4">
+          <div class="flex-between">
+            <div>
+              <h2 class="text-lg font-bold" style="margin:0;">All 90 Daily Rewards</h2>
+              <p class="text-xs muted" style="margin:3px 0 0;">Every completed 24-hour day unlocks a unique reward badge, XP, and real-life treat you can personalize.</p>
+            </div>
+            <button id="btn-claim-all-grid" type="button" class="hidden btn btn-primary">Claim All Ready</button>
+          </div>
+
+          <div class="controls-row">
+            <div class="filter-strip">
+              <button type="button" data-filter="all" class="filter-chip chip active">All (90)</button>
+              <button type="button" data-filter="ready" class="filter-chip chip">Ready</button>
+              <button type="button" data-filter="claimed" class="filter-chip chip">Claimed</button>
+              <button type="button" data-filter="milestones" class="filter-chip chip">Milestones</button>
+              <button type="button" data-filter="phase-1" class="filter-chip chip">Days 1–7</button>
+              <button type="button" data-filter="phase-2" class="filter-chip chip">8–30</button>
+              <button type="button" data-filter="phase-3" class="filter-chip chip">31–60</button>
+              <button type="button" data-filter="phase-4" class="filter-chip chip">61–90</button>
+            </div>
+            <input id="reward-search" type="text" class="search-input" placeholder="Search day or reward..." style="padding:7px 11px; font-size:12px;" />
+          </div>
+
+          <div class="legend-row">
+            <span class="legend-item"><span class="dot-sq" style="background:var(--success);"></span> Claimed</span>
+            <span class="legend-item"><span class="dot-sq" style="background:var(--warning);"></span> Ready to Claim</span>
+            <span class="legend-item"><span class="dot-sq" style="background:var(--primary);"></span> In Progress</span>
+            <span class="legend-item"><span class="dot-sq" style="background:var(--content); border:1px solid var(--border);"></span> Locked</span>
+            <span class="legend-item"><span style="color:var(--warning); font-weight:700;">★</span> Major Milestone</span>
+          </div>
+
+          <div id="rewards-grid" class="rewards-grid"></div>
+          <p id="rewards-empty" class="hidden text-sm muted" style="text-align:center; padding:24px 0;">No days match your current filter.</p>
+        </div>
+      </section>
+
+      <!-- TAB 3: MILESTONES -->
+      <section id="tab-milestones" class="hidden">
+        <div class="surface-card pad-card stack-4">
+          <div class="flex-between">
+            <div>
+              <h2 class="text-lg font-bold" style="margin:0;">Your 90-Day Transformation Roadmap</h2>
+              <p class="text-xs muted" style="margin:3px 0 0;">Four phases and nine key rank milestones guiding your reboot from Day 1 to Day 90.</p>
+            </div>
+            <span id="milestone-summary" class="text-xs font-semibold tabular-nums" style="color:var(--primary);">0 / 9 milestones reached</span>
+          </div>
+          <div id="milestones-list" class="stack-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: URGE SOS & JOURNAL -->
+      <section id="tab-sos" class="hidden stack-4">
+        <div class="grid-2">
+          <div class="surface-card pad-card sos-center stack-3">
+            <div>
+              <p class="kicker">Urge Reset Tool</p>
+              <h2 class="text-lg font-bold" style="margin:4px 0;">4-4-4-4 Box Breathing</h2>
+              <p class="text-xs muted" style="margin:0; max-width:290px;">Urges crest and fade within minutes. Breathe slowly for one full minute before making any decision.</p>
+            </div>
+            <div class="breath-stage">
+              <div id="breath-orb" class="breath-orb">
+                <div>
+                  <div id="breath-phase" class="text-xs font-bold" style="text-transform:uppercase; letter-spacing:0.06em;">Ready</div>
+                  <div id="breath-count" class="text-2xl font-bold tabular-nums" style="color:var(--primary);">4</div>
+                </div>
+              </div>
+            </div>
+            <div class="flex-row">
+              <button id="btn-breath-toggle" type="button" class="btn btn-primary">Start Breathing</button>
+              <button id="btn-breath-reset" type="button" class="btn btn-secondary">Reset</button>
+            </div>
+            <div id="breath-cycles" class="text-xs muted tabular-nums">Cycles completed this session: 0</div>
+          </div>
+
+          <div class="surface-card pad-card stack-4">
+            <div>
+              <p class="kicker" style="color:var(--warning);">60-Second Circuit Breaker</p>
+              <h2 class="text-lg font-bold" style="margin:4px 0 0;">When the urge hits, do this instead</h2>
+            </div>
+            <ol class="sos-steps stack-3">
+              <li><span class="step-num">1</span><span><strong>Change your room.</strong> Stand up immediately and step away from your screen or bed.</span></li>
+              <li><span class="step-num">2</span><span><strong>Reset your body.</strong> Drink cold water, splash your face, or do 15 crisp pushups.</span></li>
+              <li><span class="step-num">3</span><span><strong>Delay 10 minutes.</strong> Tell yourself “not right now” and walk outside or message a friend.</span></li>
+            </ol>
+            <div class="stack-2" style="padding-top:12px; border-top:1px solid var(--border);">
+              <label class="field">
+                <span class="lbl">Edit Your Personal “Why”</span>
+                <textarea id="sos-why-input" rows="2" maxlength="180" placeholder="Write the real reason you committed to 90 days..."></textarea>
+              </label>
+              <div style="display:flex; justify-content:flex-end;">
+                <button id="btn-save-why" type="button" class="btn btn-secondary">Save Reminder</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card pad-card stack-4">
+          <div>
+            <h2 class="text-lg font-bold" style="margin:0;">Daily Reflection Log</h2>
+            <p class="text-xs muted" style="margin:3px 0 0;">Track your mood, triggers, and wins privately on your device.</p>
+          </div>
+          <div class="stack-3">
+            <div class="preset-row">
+              <span class="text-xs muted">How do you feel?</span>
+              <button type="button" data-mood="Strong" class="mood-btn chip active">Strong</button>
+              <button type="button" data-mood="Focused" class="mood-btn chip">Focused</button>
+              <button type="button" data-mood="Calm" class="mood-btn chip">Calm</button>
+              <button type="button" data-mood="Tested" class="mood-btn chip">Tested</button>
+              <button type="button" data-mood="Tired" class="mood-btn chip">Tired</button>
+            </div>
+            <textarea id="journal-input" rows="3" maxlength="500" placeholder="What went well today? What trigger did you notice and handle?"></textarea>
+            <div style="display:flex; justify-content:flex-end;">
+              <button id="btn-add-journal" type="button" class="btn btn-primary">Save Entry</button>
+            </div>
+          </div>
+          <div id="journal-list" class="stack-2" style="padding-top:10px; border-top:1px solid var(--border);"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- REWARD DETAIL MODAL -->
+  <div id="reward-modal" class="hidden modal-backdrop">
+    <div class="modal-panel surface-card stack-4">
+      <div class="flex-between" style="align-items:flex-start;">
+        <div class="stack-1">
+          <div class="flex-row" style="flex-wrap:wrap;">
+            <span id="modal-day-pill" class="pill">Day 1</span>
+            <span id="modal-phase-label" class="text-xs muted">Ignition</span>
+            <span id="modal-milestone-tag" class="hidden pill pill-warning">★ Milestone</span>
+          </div>
+          <h3 id="modal-title" class="text-xl font-bold" style="margin:4px 0 0;">—</h3>
+        </div>
+        <button id="modal-close" type="button" class="btn btn-secondary btn-icon" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="surface-subtle stat-box flex-between text-xs">
+        <div><span class="muted">Reward XP: </span><strong id="modal-xp" class="tabular-nums">+40 XP</strong></div>
+        <div id="modal-status-text" class="font-semibold" style="color:var(--primary);">Locked</div>
+      </div>
+
+      <div class="stack-1">
+        <div class="kicker muted">Why Today Matters</div>
+        <p id="modal-insight" class="text-sm leading-relaxed" style="margin:0;">—</p>
+      </div>
+
+      <div class="stack-2">
+        <div class="flex-between">
+          <label for="modal-custom-reward" class="kicker muted">Your Daily Reward Idea</label>
+          <span id="modal-customized-note" class="hidden text-xs font-semibold" style="color:var(--primary);">Customized</span>
+        </div>
+        <textarea id="modal-custom-reward" rows="2" maxlength="160"></textarea>
+        <div class="flex-between">
+          <button id="modal-reset-reward" type="button" class="link-btn">Restore default</button>
+          <button id="modal-save-reward" type="button" class="btn btn-secondary">Save Idea</button>
+        </div>
+      </div>
+
+      <div class="flex-between text-xs muted" style="padding-top:10px; border-top:1px solid var(--border);">
+        <span id="modal-unlock-date" class="tabular-nums">Unlocks: —</span>
+        <span id="modal-claimed-date" class="hidden tabular-nums font-semibold" style="color:var(--success);"></span>
+      </div>
+
+      <button id="modal-claim-btn" type="button" class="btn btn-primary btn-full btn-lg">Claim Reward</button>
+    </div>
+  </div>
+
+  <!-- EDIT SCHEDULE MODAL -->
+  <div id="schedule-modal" class="hidden modal-backdrop">
+    <div class="modal-panel surface-card stack-4">
+      <div class="flex-between" style="align-items:flex-start;">
+        <div>
+          <h3 class="text-lg font-bold" style="margin:0;">Edit Start Date &amp; Time</h3>
+          <p class="text-xs muted" style="margin:2px 0 0;">Your 90-day target updates automatically.</p>
+        </div>
+        <button id="schedule-modal-close" type="button" class="btn btn-secondary btn-icon" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span class="lbl">Start Date</span>
+          <input id="edit-date" type="date" class="tabular-nums" />
+        </label>
+        <label class="field">
+          <span class="lbl">Start Time</span>
+          <input id="edit-time" type="time" class="tabular-nums" />
+        </label>
+      </div>
+
+      <div class="surface-subtle stat-box text-xs">
+        <div class="muted">New 90-Day Finish Line</div>
+        <div id="edit-preview-end" class="font-semibold tabular-nums" style="color:var(--success); margin-top:3px;">—</div>
+      </div>
+
+      <button id="btn-save-schedule" type="button" class="btn btn-primary btn-full">Update Schedule</button>
+
+      <div class="stack-2" style="padding-top:12px; border-top:1px solid var(--border);">
+        <div class="text-xs font-semibold muted">Had a setback? Start fresh without guilt.</div>
+        <p class="text-xs muted leading-relaxed" style="margin:0;">A reset keeps your journal and past streak count so you keep every lesson you earned.</p>
+        <button id="btn-restart-now" type="button" class="btn btn-danger-outline btn-full">Restart 90-Day Timer From Now</button>
+      </div>
+
+      <div id="streak-history-box" class="hidden stack-2" style="padding-top:10px; border-top:1px solid var(--border);">
+        <div class="text-xs font-semibold muted">Previous Attempts</div>
+        <div id="streak-history-list" class="stack-1 text-xs muted"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTALL / ADD TO HOME SCREEN MODAL -->
+  <div id="install-modal" class="hidden modal-backdrop">
+    <div class="modal-panel surface-card stack-4">
+      <div class="flex-between" style="align-items:flex-start;">
+        <div class="flex-row" style="gap:10px;">
+          <div class="brand-icon" style="width:38px; height:38px;">
+            <img src="./icons/icon-192.png" alt="Ascend 90" />
+          </div>
+          <div>
+            <h3 class="text-lg font-bold" style="margin:0;">Add Ascend 90 to Home Screen</h3>
+            <p class="text-xs muted" style="margin:2px 0 0;">Runs full-screen like a native app &amp; works offline.</p>
+          </div>
+        </div>
+        <button id="install-modal-close" type="button" class="btn btn-secondary btn-icon" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <button id="btn-native-install" type="button" class="hidden btn btn-primary btn-full btn-lg">Install Ascend 90 Now</button>
+
+      <div class="surface-subtle install-card">
+        <h4>iPhone / iPad (Safari)</h4>
+        <ol>
+          <li>Open this hosted HTTPS link in <strong>Safari</strong>.</li>
+          <li>Tap the <strong>Share</strong> button (square with upward arrow).</li>
+          <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+          <li>Tap <strong>Add</strong> in the top-right corner.</li>
+        </ol>
+      </div>
+
+      <div class="surface-subtle install-card">
+        <h4>Android (Chrome)</h4>
+        <ol>
+          <li>Open this hosted HTTPS link in <strong>Chrome</strong>.</li>
+          <li>Tap the <strong>⋮ menu</strong> in the top-right corner.</li>
+          <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+          <li>Confirm — the Ascend 90 icon appears on your home screen.</li>
+        </ol>
+      </div>
+
+      <div class="surface-subtle install-card">
+        <h4>Desktop (Chrome / Edge)</h4>
+        <ol>
+          <li>Look for the <strong>Install</strong> icon on the right side of the address bar.</li>
+          <li>Click <strong>Install</strong> to launch Ascend 90 as its own app window.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden surface-card toast">
+    <span id="toast-dot" style="width:8px; height:8px; border-radius:50%; background:var(--success); display:inline-block;"></span>
+    <span id="toast-text">Saved</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'ascend_90_state_v1';
+      const THEME_KEY = 'ascend_90_theme_v1';
+      const DAY_MS = 86400000;
+      const TOTAL_DAYS = 90;
+      const TOTAL_MS = TOTAL_DAYS * DAY_MS;
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 86;
+
+      // ─── 90 UNIQUE DAILY REWARDS ───────────────────────────────────────────
+      const REWARD_DATA = [
+        [1, 'First Spark', 'Choosing Day 1 breaks inertia and proves you are in command of your next hour.', 'Make your favorite hot drink and savor 10 quiet, phone-free minutes.'],
+        [2, 'Second Wind', 'Yesterday was not luck—today turns a single choice into the start of a pattern.', 'Watch a great 20-minute documentary or video essay you saved.'],
+        [3, 'Friction Breaker', 'Early restlessness is your brain recalibrating to real effort and real rewards.', 'Take a brisk 20-minute walk outdoors with your favorite playlist.'],
+        [4, 'Quiet Defiance', 'Every urge you decline lowers the volume of the next one tomorrow.', 'Enjoy a genuinely good, unhurried meal you look forward to.'],
+        [5, 'Steady Hands', 'Notice how much cleaner your energy feels when you stop leaking it.', 'Treat yourself to a favorite healthy snack and 30 guilt-free minutes reading.'],
+        [6, 'Edge of a Week', 'Six days in—most impulses fade faster when you refuse to negotiate with them.', 'Unplug an hour before bed and enjoy a warm shower or stretch session.'],
+        [7, 'One-Week Anchor', 'A full 168 hours of kept promises. You just proved you can outlast old loops.', 'Order or cook your favorite weekend dinner—celebrate Week 1 properly.'],
+        [8, 'New Baseline', 'Week 2 begins with momentum at your back. Protect your mornings closely.', 'Grab a specialty coffee or smoothie at a place you love.'],
+        [9, 'Clearer Signal', 'Your attention span begins returning to activities that actually build you.', 'Spend 45 minutes deeply immersed in a hobby you missed.'],
+        [10, 'Double Digits', 'Ten days clean. Fewer than one in ten people make it past their first week.', 'Buy a small notebook or desk upgrade to mark your streak.'],
+        [11, 'Pattern Interrupt', 'You are starting to spot boredom and stress triggers before they grab the wheel.', 'Call or text a friend you haven’t caught up with in a while.'],
+        [12, 'Grounded Stride', 'Real confidence grows silently from honoring promises nobody else sees.', 'Try a new recipe or visit a local spot you have never checked out.'],
+        [13, 'Unshakable Pulse', 'The discomfort of temptation is temporary; self-respect compounds every day.', 'Queue up a great movie night with zero guilt and full relaxation.'],
+        [14, 'Fortnight Forge', 'Two full weeks complete. Your habits are beginning to feel deliberately yours.', 'Give yourself a real treat—favorite dessert, takeout, or a chill afternoon off.'],
+        [15, 'Half-Month Mark', 'Halfway to 30 days. What once felt impossible is turning into normal life.', 'Listen to a full album start to finish without multitasking.'],
+        [16, 'Energy Return', 'Notice the extra drive left over for workouts, focus, and real goals.', 'Go all out on a great workout, run, or long evening walk.'],
+        [17, 'Calm Observer', 'You are not your urges—you are the person who decides what to do next.', 'Take 20 minutes to reorganize your desk or bedroom for clarity.'],
+        [18, 'Sharp Focus', 'Mental fog thins out when your mind stops chasing cheap dopamine.', 'Pick up a book or audiobook you’ve been putting off for months.'],
+        [19, 'Momentum Builder', 'Protect your streak like a valuable investment—because it is one.', 'Enjoy an iced drink, bakery stop, or favorite afternoon break.'],
+        [20, 'Twenty Strong', 'Two decades of days locked in. Keep your guard up during idle evenings.', 'Spend an hour on a creative project, game, or craft purely for joy.'],
+        [21, 'Neural Trailhead', 'Three full weeks. New pathways feel steadier every single time you walk them.', 'Treat yourself to a nice haircut, grooming upgrade, or fresh shirt.'],
+        [22, 'Quiet Authority', 'Self-control isn’t loud. It shows up in your posture, tone, and follow-through.', 'Go to a park, cafe, or quiet library and enjoy an unhurried hour.'],
+        [23, 'Deeper Rest', 'Better evening routines pay dividends the second your alarm rings.', 'Upgrade your night—fresh sheets, dim lighting, and early sleep.'],
+        [24, 'Steady Compass', 'When stress rises, you now have healthier resets ready on autopilot.', 'Watch a favorite comedy special or laugh with close friends.'],
+        [25, 'Quarter-Century Plus', 'Twenty-five days of deliberate living. You are rewriting your default story.', 'Grab a fun small purchase from your wishlist (under a modest budget).'],
+        [26, 'No Negotiations', 'The fastest way to win is to shut the debate down before it starts.', 'Cook a celebratory breakfast or brunch—take your time enjoying it.'],
+        [27, 'Threshold Week', 'Three days from a full month. Stay humble, stay focused, stay alert.', 'Explore a scenic trail, viewpoint, or neighborhood you rarely visit.'],
+        [28, 'Four-Week Pillar', 'Four consecutive weekends held firm. That takes rare consistency.', 'Plan a relaxing Sunday afternoon with zero chores for two hours.'],
+        [29, 'Eve of Iron', 'Tomorrow marks 30 days. Reflect on how much lighter your mind feels.', 'Write down three wins from this month and enjoy your favorite tea or drink.'],
+        [30, 'Iron Habit', 'One full month conquered. You just completed the hardest climb of the reboot.', 'Claim a meaningful Month 1 reward—new book, shoes, gadget, or dinner out.'],
+        [31, 'Month Two Opens', 'Celebrate briefly, then return to Day 1 humility. One day at a time still wins.', 'Enjoy a relaxed morning coffee while planning one exciting goal for Month 2.'],
+        [32, 'Clean Drive', 'Your motivation is shifting from escaping a habit to building a life.', 'Spend 30 focused minutes learning a skill you genuinely want to master.'],
+        [33, 'Triple Trio', 'Thirty-three days of keeping your word to yourself—every single day.', 'Treat yourself to a favorite meal or healthy snack bowl.'],
+        [34, 'Presence Restored', 'Conversations feel richer when you aren’t distracted or drained.', 'Have an uninterrupted dinner or hangout with someone you care about.'],
+        [35, 'Five-Week Shield', 'Five solid weeks. Old temptations have far less grip than they used to.', 'Take a long restorative stretch, sauna, or extra-long warm shower.'],
+        [36, 'Even Keel', 'Emotional highs and lows settle into steadier, more reliable resilience.', 'Spend an hour listening to uplifting music or a top-tier podcast.'],
+        [37, 'Clear Horizon', 'Look back at who started Day 1 and appreciate how far you have walked.', 'Buy a fresh upgrade for your daily routine (water bottle, pen, candle, etc.).'],
+        [38, 'Self-Trust Dividend', 'When you tell yourself you’ll do something now, you actually believe it.', 'Revisit a favorite film or episode you haven’t seen in years.'],
+        [39, 'Focused Fire', 'Channel your sharper clarity into something meaningful you’ll thank yourself for.', 'Finish one nagging task and celebrate with a guilt-free break.'],
+        [40, 'Forty Days Firm', 'Four decades of days. Discipline is moving from effort into identity.', 'Enjoy a favorite cafe pastry, lunch spot, or specialty beverage.'],
+        [41, 'Unrushed Mind', 'You no longer need constant stimulation to feel okay sitting in silence.', 'Spend 20 quiet minutes outdoors watching the sunset or sky.'],
+        [42, 'Six-Week Mark', 'Six full weeks of discipline. Your consistency speaks louder than motivation.', 'Plan a fun outing or weekend activity purely to reward your progress.'],
+        [43, 'Earned Ease', 'Real relaxation feels twice as good when you didn’t numb out to get there.', 'Take a guilt-free afternoon nap or cozy reading block.'],
+        [44, 'Double Four', 'Stay watchful against complacency—strong streaks still deserve respect.', 'Cook your absolute best home-cooked meal or try a new cuisine.'],
+        [45, 'Halfway Horizon', 'Day 45! Half the entire 90-day mountain is now behind your footsteps.', 'Celebrate halfway with a standout experience, meal, or wishlist item.'],
+        [46, 'Downhill Momentum', 'Every single day from here adds to the bigger half of your victory.', 'Treat yourself to a fresh playlist session and an energizing walk.'],
+        [47, 'Steady Grit', 'Boredom is no longer an emergency—it’s just an invitation to create.', 'Pick up an art, writing, coding, or fitness challenge for 45 minutes.'],
+        [48, 'Quiet Strength', 'You are proving to yourself that short-term urges never own your future.', 'Enjoy a relaxing evening with your favorite snack and a great series.'],
+        [49, 'Seven Weeks Deep', 'Seven unbroken weeks. Few habits withstand 49 days of clean resistance.', 'Upgrade something small in your workspace or bedroom you see daily.'],
+        [50, 'Golden Half-Hundred', 'Fifty days! You are officially in rarefied air of follow-through.', 'Go out for a celebratory lunch or dinner—toast to Day 50.'],
+        [51, 'Sharper Standards', 'Notice how higher standards here naturally spill into sleep, food, and work.', 'Try a new workout, sport, or active challenge that pushes you positively.'],
+        [52, 'Calm Confidence', 'You don’t need validation when you know what you have conquered quietly.', 'Visit a bookstore, museum, or favorite local hangout.'],
+        [53, 'Built, Not Wished', 'Wishes fade in a week; fifty-three days are forged by daily decisions.', 'Enjoy an hour of pure hobby time with notifications completely silenced.'],
+        [54, 'Resilient Frame', 'Difficult days still happen, yet they no longer knock you off your axis.', 'Take an evening walk under the lights with zero destination.'],
+        [55, 'Double Five', 'Fifty-five days clean. The old version of autopilot is losing its map.', 'Grab your favorite dessert or gourmet drink as a sweet milestone nod.'],
+        [56, 'Eight-Week Wall', 'Eight full weeks standing tall. Consistency is now your superpower.', 'Give yourself a solid weekend reward—zero rush, pure enjoyment.'],
+        [57, 'Deep Clarity', 'Decisions come faster when mental static is cleared out of the way.', 'Plan something exciting you want to pursue after Day 90.'],
+        [58, 'Closing on Sixty', 'Two days from two full months. Stay sharp and savor every hour earned.', 'Set up a cozy night with a favorite meal and good sleep.'],
+        [59, 'Eve of Clarity', 'Look how calmly you handle moments that used to trip you up instantly.', 'Write a quick note of gratitude to your Day 1 self for starting.'],
+        [60, 'Clear Mind', 'Two full months complete. Sixty days of freedom, focus, and self-respect.', 'Claim a major Month 2 reward—experience, gear, or celebratory outing.'],
+        [61, 'Final Third', 'Welcome to Days 61–90: the home stretch where discipline turns permanent.', 'Enjoy a calm morning ritual with your favorite breakfast and coffee.'],
+        [62, 'Permanent Shift', 'This is no longer a temporary test—it is how you choose to live.', 'Spend 30 minutes daydreaming and sketching your next 90-day life goal.'],
+        [63, 'Nine-Week Crown', 'Nine unbroken weeks. Your self-command is unmistakable now.', 'Treat yourself to a favorite lunch spot or relaxing cafe hour.'],
+        [64, 'Deep Roots', 'Healthy routines are deeply rooted and easier to maintain under pressure.', 'Watch a compelling documentary or inspiring biopic.'],
+        [65, 'Unbent Will', 'Sixty-five days of choosing strength over impulse—keep stacking bricks.', 'Go on a solo adventure walk or bike ride somewhere refreshing.'],
+        [66, 'Habit Locked', 'Behavioral science often cites ~66 days for automaticity. You are here.', 'Celebrate locking in the habit with a favorite dinner or treat.'],
+        [67, 'Clear Eyes', 'You see your time, attention, and energy as precious resources now.', 'Buy a good book, magazine, or course on a topic that excites you.'],
+        [68, 'Sovereign Hours', 'You own your mornings, your evenings, and your attention span again.', 'Unplug completely from social feeds for an entire evening and relax.'],
+        [69, 'Sixty-Nine Steady', 'Humor and humility keep long streaks grounded. Smile and keep moving.', 'Share a good laugh or fun meal with friends or family.'],
+        [70, 'Ten Weeks Strong', 'Seventy days. Just twenty days remain between you and the full summit.', 'Enjoy an awesome coffee, smoothie, or bakery reward.'],
+        [71, 'Final Twenty', 'The countdown feels real now. Protect every evening with total intention.', 'Take a rejuvenating break with great music and fresh air.'],
+        [72, 'Mastery in Motion', 'Notice how effortlessly you redirect energy into productive paths now.', 'Invest an hour into your favorite craft, fitness, or side project.'],
+        [73, 'Calm Under Fire', 'Even tired or stressed evenings no longer shake your core commitment.', 'Indulge in an extra cozy night in—warm drink, movie, early lights out.'],
+        [74, 'Steady Beacon', 'Your discipline quietly inspires how you show up for everyone around you.', 'Do one small act of kindness for someone and soak in the feeling.'],
+        [75, 'Unshaken', 'Three quarters of a hundred days! Only fifteen days stand ahead.', 'Claim a big countdown reward—special meal, outing, or wishlist treat.'],
+        [76, 'Summit View', 'The air is clearer at Day 76. You can see the finish line from here.', 'Take a golden-hour walk and appreciate your transformation.'],
+        [77, 'Lucky Seven Twice', 'Seventy-seven days forged by grit, not luck. Keep your footing crisp.', 'Enjoy your favorite comfort food or dessert totally guilt-free.'],
+        [78, 'Single-Digit Eve', 'Twelve days left. Refuse any complacency—finish with total precision.', 'Treat yourself to a great playlist, long stretch, and solid rest.'],
+        [79, 'Pure Follow-Through', 'So many people dream of this streak. You are literally living inside it.', 'Catch up on a hobby or show you have been saving for yourself.'],
+        [80, 'Ten Days Left', 'Only 10 days to Day 90! Eighty unbroken days are carved in stone.', 'Plan your official Day 90 celebration so you have it locked in.'],
+        [81, 'Nine to Go', 'Keep the same quiet focus that carried you out of Week 1.', 'Grab a special drink or treat and review your journal entries from earlier.'],
+        [82, 'Eight to Go', 'Every hour now builds a legacy of proof you can lean on for life.', 'Take a scenic walk or spend an hour outdoors in daylight.'],
+        [83, 'Seven to Go', 'One single week left. Finish like a champion—calm, steady, intentional.', 'Enjoy a relaxing favorite movie or comedy night.'],
+        [84, 'Twelve Full Weeks', 'Eighty-four days complete—twelve immaculate weeks in a row.', 'Celebrate your final full week with a delicious favorite meal.'],
+        [85, 'Five to Go', 'Five days left. You are stronger, calmer, and sharper than Day 1.', 'Treat yourself to a meaningful small gift or fun afternoon off.'],
+        [86, 'Four to Go', 'Ninety-six hours remain. Stay present inside today.', 'Listen to songs that make you feel unstoppable and plan your next chapter.'],
+        [87, 'Three to Go', 'Three sunrises left in the 90-day climb. Keep your standards sky-high.', 'Cook or order something memorable and savor the calm.'],
+        [88, 'Two to Go', 'Forty-eight hours away. Reflect on every urge you outlasted to stand here.', 'Write a proud letter to yourself about what these 90 days taught you.'],
+        [89, 'Summit Eve', 'Tomorrow is Day 90. Go to sleep proud, calm, and ready to claim the crown.', 'Unplug early, drink tea, and rest well for your victory day.'],
+        [90, 'Apex Reborn', 'NINETY DAYS COMPLETE. 2,160 hours of pure self-mastery. You are reborn.', 'Celebrate BIG: dinner out, milestone purchase, or an unforgettable day for yourself.']
+      ];
+
+      const MILESTONE_DAYS = new Set([1, 7, 14, 21, 30, 45, 60, 75, 90]);
+      const MILESTONES = [
+        { day: 1, rank: 'Initiate', title: 'First Spark', desc: 'You broke the cycle of "maybe tomorrow" and started counting for real.' },
+        { day: 7, rank: 'Challenger', title: 'One-Week Anchor', desc: '168 hours of proof. Initial urges lose their automatic authority.' },
+        { day: 14, rank: 'Steadfast', title: 'Fortnight Forge', desc: 'Two unbroken weeks. Focus and daily energy begin stabilizing.' },
+        { day: 21, rank: 'Disciplined', title: 'Neural Trailhead', desc: 'Three weeks in—new healthier routines start feeling natural.' },
+        { day: 30, rank: 'Ironclad', title: 'Iron Habit', desc: 'One full month complete. You outlasted the steepest climb.' },
+        { day: 45, rank: 'Forged', title: 'Halfway Horizon', desc: 'Half the 90-day summit conquered. Self-trust is compounding.' },
+        { day: 60, rank: 'Sovereign', title: 'Clear Mind', desc: 'Two full months. Mental clarity, presence, and drive peak.' },
+        { day: 75, rank: 'Vanguard', title: 'Unshaken', desc: 'Only 15 days left. You are living with rare consistency.' },
+        { day: 90, rank: 'Ascended', title: 'Apex Reborn', desc: 'The full 90-day challenge conquered—a new baseline for life.' }
+      ];
+
+      const QUOTES = [
+        ['Discipline is choosing between what you want now and what you want most.', 'Abraham Lincoln'],
+        ['You have power over your mind—not outside events. Realize this, and you will find strength.', 'Marcus Aurelius'],
+        ['We suffer more often in imagination than in reality.', 'Seneca'],
+        ['Every action you take is a vote for the type of person you wish to become.', 'James Clear'],
+        ['First say to yourself what you would be; and then do what you have to do.', 'Epictetus'],
+        ['Small daily improvements over time lead to stunning results.', 'Robin Sharma'],
+        ['Self-respect is the fruit of discipline; the sense of dignity grows with the ability to say no.', 'Abraham Joshua Heschel'],
+        ['The pain of discipline is far less than the pain of regret.', 'Jim Rohn'],
+        ['Do not wait until conditions are ideal. Beginning makes conditions ideal.', 'Alan Cohen'],
+        ['Strength does not come from winning. Your struggles develop your strengths.', 'Arnold Schwarzenegger'],
+        ['Mastery begins the moment you refuse to negotiate with your own excuses.', 'Ascend 90'],
+        ['Protect your morning, protect your mind, and your whole life rises with them.', 'Ascend 90']
+      ];
+
+      function getPhase(day) {
+        if (day <= 7) return { id: 1, name: 'Ignition', range: 'Days 1–7' };
+        if (day <= 30) return { id: 2, name: 'Resilience', range: 'Days 8–30' };
+        if (day <= 60) return { id: 3, name: 'Clarity', range: 'Days 31–60' };
+        return { id: 4, name: 'Mastery', range: 'Days 61–90' };
+      }
+
+      function getXpForDay(day) {
+        if (day === 90) return 500;
+        if (day === 75) return 280;
+        if (day === 60) return 250;
+        if (day === 45) return 200;
+        if (day === 30) return 180;
+        if (day === 21) return 120;
+        if (day === 14) return 100;
+        if (day === 7) return 80;
+        if (day === 1) return 40;
+        return 20 + Math.floor(day / 10) * 5;
+      }
+
+      const REWARDS = REWARD_DATA.map(([day, title, insight, defaultReward]) => ({
+        day, title, insight, defaultReward,
+        phase: getPhase(day),
+        xp: getXpForDay(day),
+        isMilestone: MILESTONE_DAYS.has(day)
+      }));
+
+      // ─── THEME ─────────────────────────────────────────────────────────────
+      function applyTheme(mode) {
+        const isLight = mode === 'light';
+        document.documentElement.classList.toggle('light', isLight);
+        document.getElementById('theme-icon-sun').classList.toggle('hidden', isLight);
+        document.getElementById('theme-icon-moon').classList.toggle('hidden', !isLight);
+        document.getElementById('meta-theme-color').setAttribute('content', isLight ? '#f4f6f9' : '#0f172a');
+      }
+      function initTheme() {
+        let saved = null;
+        try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+        if (!saved) {
+          saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        applyTheme(saved);
+      }
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        const next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
+        applyTheme(next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      });
+
+      // ─── PWA INSTALL PROMPT & SERVICE WORKER ───────────────────────────────
+      let deferredPrompt = null;
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        document.getElementById('btn-install-app').classList.add('hidden');
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('install-btn-label').textContent = 'Install App';
+        document.getElementById('btn-native-install').classList.remove('hidden');
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        document.getElementById('btn-install-app').classList.add('hidden');
+        document.getElementById('install-modal').classList.add('hidden');
+        showToast('Ascend 90 added to your home screen!');
+      });
+
+      document.getElementById('btn-install-app').addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') deferredPrompt = null;
+        } else {
+          document.getElementById('install-modal').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-native-install').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          deferredPrompt = null;
+          document.getElementById('install-modal').classList.add('hidden');
+        }
+      });
+
+      document.getElementById('install-modal-close').addEventListener('click', () => {
+        document.getElementById('install-modal').classList.add('hidden');
+      });
+      document.getElementById('install-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'install-modal') document.getElementById('install-modal').classList.add('hidden');
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      // ─── APP STATE ─────────────────────────────────────────────────────────
+      let state = {
+        startIso: null, why: '', claimed: {}, customRewards: {},
+        pledges: {}, journal: [], history: [], quoteOffset: 0
+      };
+      let currentFilter = 'all';
+      let searchQuery = '';
+      let selectedMood = 'Strong';
+      let modalDay = null;
+      let tickTimer = null;
+      let toastTimer = null;
+
+      let breathRunning = false, breathInterval = null, breathStepIdx = 0, breathSecLeft = 4, breathCycles = 0;
+      const BREATH_PHASES = [
+        { label: 'Inhale', scale: 1.38 },
+        { label: 'Hold', scale: 1.38 },
+        { label: 'Exhale', scale: 0.88 },
+        { label: 'Hold', scale: 0.88 }
+      ];
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state = Object.assign(state, parsed);
+              state.claimed = state.claimed || {};
+              state.customRewards = state.customRewards || {};
+              state.pledges = state.pledges || {};
+              state.journal = Array.isArray(state.journal) ? state.journal : [];
+              state.history = Array.isArray(state.history) ? state.history : [];
+            }
+          }
+        } catch (err) {}
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (err) {}
+      }
+
+      const pad2 = (n) => String(n).padStart(2, '0');
+      const toLocalDateStr = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+      const toLocalTimeStr = (d) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+
+      function parseLocalDateTime(dateStr, timeStr) {
+        if (!dateStr) return null;
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const [hh, mm] = (timeStr || '00:00').split(':').map(Number);
+        if (!y || !m || !d) return null;
+        return new Date(y, m - 1, d, isNaN(hh) ? 0 : hh, isNaN(mm) ? 0 : mm, 0, 0);
+      }
+
+      const formatDateTime = (d) => d.toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+      const formatShortDate = (d) => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+      function formatDurationHMS(ms) {
+        const clamped = Math.max(0, Math.floor(ms / 1000));
+        return `${pad2(Math.floor(clamped / 86400))}d : ${pad2(Math.floor((clamped % 86400) / 3600))}h : ${pad2(Math.floor((clamped % 3600) / 60))}m : ${pad2(clamped % 60)}s`;
+      }
+      function formatDurationCompact(ms) {
+        const clamped = Math.max(0, Math.floor(ms / 1000));
+        const d = Math.floor(clamped / 86400), h = Math.floor((clamped % 86400) / 3600), m = Math.floor((clamped % 3600) / 60), s = clamped % 60;
+        if (d > 0) return `${d}d ${h}h ${m}m`;
+        if (h > 0) return `${h}h ${m}m ${s}s`;
+        return `${m}m ${s}s`;
+      }
+
+      function getProgressSnapshot() {
+        const nowMs = Date.now();
+        const startMs = new Date(state.startIso).getTime();
+        const endMs = startMs + TOTAL_MS;
+        const isFuture = nowMs < startMs;
+        const elapsedMs = Math.max(0, nowMs - startMs);
+        const remainingMs = Math.max(0, endMs - nowMs);
+        const completedDays = Math.min(TOTAL_DAYS, Math.floor(elapsedMs / DAY_MS));
+        const isComplete = elapsedMs >= TOTAL_MS;
+        const currentDay = isFuture ? 0 : (isComplete ? TOTAL_DAYS : completedDays + 1);
+        const pct = Math.min(100, (elapsedMs / TOTAL_MS) * 100);
+        return { nowMs, startMs, endMs, isFuture, elapsedMs, remainingMs, completedDays, isComplete, currentDay, pct };
+      }
+
+      function getDayStatus(day, snap) {
+        if (state.claimed[String(day)]) return 'claimed';
+        if (day <= snap.completedDays) return 'ready';
+        if (!snap.isFuture && day === snap.currentDay && !snap.isComplete) return 'active';
+        return 'locked';
+      }
+
+      function getCurrentRank(completedDays) {
+        let rank = 'Initiate';
+        for (const m of MILESTONES) if (completedDays >= m.day) rank = m.rank;
+        return rank;
+      }
+
+      function getTotalXp() {
+        let xp = 0;
+        for (const r of REWARDS) if (state.claimed[String(r.day)]) xp += r.xp;
+        return xp + Object.keys(state.pledges).length * 15;
+      }
+
+      const getRewardText = (r) => state.customRewards[String(r.day)] || r.defaultReward;
+
+      function showToast(msg, isWarning = false) {
+        const toast = document.getElementById('toast');
+        document.getElementById('toast-text').textContent = msg;
+        document.getElementById('toast-dot').style.background = isWarning ? 'var(--warning)' : 'var(--success)';
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+      }
+
+      // ─── CONFETTI ──────────────────────────────────────────────────────────
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const ctx = confettiCanvas.getContext('2d');
+      let confettiPieces = [], confettiRaf = null;
+
+      function launchConfetti(count = 56) {
+        const dpr = window.devicePixelRatio || 1;
+        confettiCanvas.width = window.innerWidth * dpr;
+        confettiCanvas.height = window.innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const colors = ['#14b8a6', '#f59e0b', '#22c55e', '#38bdf8', '#f8fafc'];
+        for (let i = 0; i < count; i++) {
+          confettiPieces.push({
+            x: window.innerWidth * (0.25 + Math.random() * 0.5),
+            y: window.innerHeight * 0.28 + (Math.random() - 0.5) * 40,
+            vx: (Math.random() - 0.5) * 9,
+            vy: -4 - Math.random() * 6,
+            size: 5 + Math.random() * 5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.22,
+            color: colors[i % colors.length],
+            alpha: 1
+          });
+        }
+        if (!confettiRaf) animateConfetti();
+      }
+      function animateConfetti() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        confettiPieces = confettiPieces.filter((p) => p.alpha > 0.02 && p.y < window.innerHeight + 30);
+        for (const p of confettiPieces) {
+          p.x += p.vx; p.y += p.vy; p.vy += 0.24; p.vx *= 0.99; p.rot += p.vrot; p.alpha -= 0.011;
+          ctx.save(); ctx.globalAlpha = Math.max(0, p.alpha); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65); ctx.restore();
+        }
+        confettiRaf = confettiPieces.length > 0 ? requestAnimationFrame(animateConfetti) : (ctx.clearRect(0, 0, window.innerWidth, window.innerHeight), null);
+      }
+
+      // ─── SETUP ─────────────────────────────────────────────────────────────
+      function initSetupDefaults(preset = 'now') {
+        const now = new Date();
+        let target = new Date(now);
+        if (preset === 'today-start') target.setHours(0, 0, 0, 0);
+        else if (preset === 'yesterday') target = new Date(now.getTime() - DAY_MS);
+        else if (preset === 'week-ago') target = new Date(now.getTime() - 7 * DAY_MS);
+        document.getElementById('setup-date').value = toLocalDateStr(target);
+        document.getElementById('setup-time').value = toLocalTimeStr(target);
+        updateSetupPreview();
+      }
+      function updateSetupPreview() {
+        const startDate = parseLocalDateTime(document.getElementById('setup-date').value, document.getElementById('setup-time').value);
+        const startEl = document.getElementById('setup-preview-start');
+        const endEl = document.getElementById('setup-preview-end');
+        const statusEl = document.getElementById('setup-preview-status');
+        if (!startDate) { startEl.textContent = '—'; endEl.textContent = '—'; statusEl.textContent = 'Select a valid date and time.'; return; }
+        startEl.textContent = formatDateTime(startDate);
+        endEl.textContent = formatDateTime(new Date(startDate.getTime() + TOTAL_MS));
+        const diff = Date.now() - startDate.getTime();
+        if (diff < -60000) statusEl.textContent = `Starts in ${formatDurationCompact(-diff)} — countdown begins automatically.`;
+        else if (diff >= TOTAL_MS) statusEl.textContent = 'All 90 daily rewards are already unlocked and ready to claim!';
+        else {
+          const completed = Math.floor(Math.max(0, diff) / DAY_MS);
+          statusEl.textContent = completed > 0
+            ? `You’re already on Day ${completed + 1}! ${completed} daily reward${completed === 1 ? '' : 's'} will unlock immediately.`
+            : `Day 1 starts immediately. Your first daily reward unlocks in ${formatDurationCompact(DAY_MS - Math.max(0, diff))}.`;
+        }
+      }
+
+      // ─── SCREENS & RENDER ──────────────────────────────────────────────────
+      function showCorrectScreen() {
+        const has = Boolean(state.startIso);
+        document.getElementById('setup-view').classList.toggle('hidden', has);
+        document.getElementById('app-view').classList.toggle('hidden', !has);
+        document.getElementById('header-actions').classList.toggle('hidden', !has);
+        if (has) {
+          document.getElementById('sos-why-input').value = state.why || '';
+          renderAll();
+          clearInterval(tickTimer);
+          tickTimer = setInterval(() => { if (state.startIso) updateLiveMetrics(); }, 1000);
+        } else {
+          clearInterval(tickTimer);
+          initSetupDefaults('now');
+        }
+      }
+
+      function renderAll() { updateLiveMetrics(); renderRewardsGrid(); renderMilestones(); renderJournal(); }
+
+      function updateLiveMetrics() {
+        if (!state.startIso) return;
+        const snap = getProgressSnapshot();
+        let claimedCount = 0; const readyDays = [];
+        for (const r of REWARDS) {
+          const st = getDayStatus(r.day, snap);
+          if (st === 'claimed') claimedCount++;
+          else if (st === 'ready') readyDays.push(r.day);
+        }
+
+        const navBadge = document.getElementById('nav-ready-badge');
+        navBadge.textContent = String(readyDays.length);
+        navBadge.classList.toggle('hidden', readyDays.length === 0);
+
+        const readyBar = document.getElementById('ready-rewards-bar');
+        const claimAllGridBtn = document.getElementById('btn-claim-all-grid');
+        readyBar.classList.toggle('hidden', readyDays.length === 0);
+        claimAllGridBtn.classList.toggle('hidden', readyDays.length === 0);
+        if (readyDays.length > 0) {
+          document.getElementById('ready-rewards-text').textContent = readyDays.length === 1
+            ? `Day ${readyDays[0]} reward is unlocked and ready to claim!`
+            : `${readyDays.length} daily rewards are unlocked and ready to claim!`;
+          document.getElementById('btn-claim-all-top').textContent = `Claim All (${readyDays.length})`;
+          claimAllGridBtn.textContent = `Claim All Ready (${readyDays.length})`;
+        }
+
+        document.getElementById('completion-banner').classList.toggle('hidden', !snap.isComplete);
+        const ringFill = document.getElementById('hero-ring-fill');
+        ringFill.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - snap.pct / 100));
+        ringFill.classList.toggle('complete', snap.isComplete);
+
+        const ringLabel = document.getElementById('hero-ring-label');
+        const dayBig = document.getElementById('hero-day-big');
+        const ofLabel = document.getElementById('hero-of-label');
+        const phaseLabel = document.getElementById('hero-phase-label');
+
+        if (snap.isFuture) {
+          ringLabel.textContent = 'Starts In'; dayBig.textContent = String(Math.ceil((snap.startMs - snap.nowMs) / DAY_MS));
+          ofLabel.textContent = 'days · scheduled'; phaseLabel.textContent = 'Preparing for Ignition';
+        } else if (snap.isComplete) {
+          ringLabel.textContent = 'Completed'; dayBig.textContent = '90';
+          ofLabel.textContent = 'of 90 · 100%'; phaseLabel.textContent = 'Challenge Complete · Apex Reborn';
+        } else {
+          const ph = getPhase(snap.currentDay);
+          ringLabel.textContent = 'Day'; dayBig.textContent = String(snap.currentDay);
+          ofLabel.textContent = `of 90 · ${snap.pct.toFixed(1)}%`; phaseLabel.textContent = `Phase ${ph.id}: ${ph.name} (${ph.range})`;
+        }
+
+        const headingEl = document.getElementById('hero-status-heading');
+        const elapsedEl = document.getElementById('hero-live-elapsed');
+        const remEl = document.getElementById('hero-live-remaining');
+        if (snap.isFuture) {
+          headingEl.textContent = 'Countdown to Start'; elapsedEl.textContent = formatDurationHMS(snap.startMs - snap.nowMs);
+          remEl.textContent = 'Your 90-day clock begins automatically at your set start time.';
+        } else if (snap.isComplete) {
+          headingEl.textContent = 'Total Time Clean'; elapsedEl.textContent = formatDurationHMS(snap.elapsedMs);
+          const extraDays = Math.floor((snap.elapsedMs - TOTAL_MS) / DAY_MS);
+          remEl.textContent = extraDays > 0 ? `Finished 90 days + ${extraDays} bonus day${extraDays === 1 ? '' : 's'} strong!` : 'Exact 90-day target reached!';
+        } else {
+          headingEl.textContent = 'Time Elapsed'; elapsedEl.textContent = formatDurationHMS(snap.elapsedMs);
+          remEl.textContent = `${formatDurationCompact(snap.remainingMs)} remaining until Day 90 completion`;
+        }
+
+        document.getElementById('overview-start-str').textContent = formatDateTime(new Date(snap.startMs));
+        document.getElementById('overview-end-str').textContent = formatDateTime(new Date(snap.endMs));
+        document.getElementById('overview-pct-text').textContent = `${snap.pct.toFixed(1)}%`;
+        const bar = document.getElementById('overview-progress-bar');
+        bar.style.width = `${snap.pct}%`;
+        bar.style.background = snap.isComplete ? 'var(--success)' : 'var(--primary)';
+
+        const qIdx = ((snap.currentDay || 0) + state.quoteOffset) % QUOTES.length;
+        document.getElementById('daily-quote-text').textContent = `“${QUOTES[qIdx][0]}”`;
+        document.getElementById('daily-quote-author').textContent = `— ${QUOTES[qIdx][1]}`;
+
+        document.getElementById('stat-claimed').textContent = String(claimedCount);
+        document.getElementById('stat-xp').textContent = getTotalXp().toLocaleString();
+        document.getElementById('stat-rank').textContent = getCurrentRank(snap.completedDays);
+        document.getElementById('stat-remaining').textContent = String(snap.isFuture ? TOTAL_DAYS : Math.max(0, TOTAL_DAYS - snap.completedDays));
+
+        const sp = readyDays.length > 0 ? REWARDS[readyDays[0] - 1] : REWARDS[Math.min(TOTAL_DAYS - 1, Math.max(0, (snap.currentDay || 1) - 1))];
+        const spStatus = getDayStatus(sp.day, snap);
+        const spUnlockMs = snap.startMs + sp.day * DAY_MS;
+        const spKicker = document.getElementById('spotlight-kicker');
+        const spBtn = document.getElementById('btn-spotlight-action');
+        document.getElementById('spotlight-xp').textContent = `+${sp.xp} XP`;
+        document.getElementById('spotlight-title').textContent = `Day ${sp.day} — ${sp.title}`;
+        document.getElementById('spotlight-insight').textContent = sp.insight;
+        document.getElementById('spotlight-reward-idea').textContent = getRewardText(sp);
+        spBtn.dataset.day = String(sp.day);
+        if (spStatus === 'ready') {
+          spKicker.textContent = 'Ready to Claim'; spKicker.style.color = 'var(--warning)';
+          document.getElementById('spotlight-timer').textContent = `Unlocked ${formatShortDate(new Date(spUnlockMs))}`;
+          spBtn.textContent = 'Claim Reward';
+        } else if (spStatus === 'claimed') {
+          spKicker.textContent = 'Reward Claimed'; spKicker.style.color = 'var(--success)';
+          document.getElementById('spotlight-timer').textContent = 'All available rewards claimed!';
+          spBtn.textContent = 'View Reward';
+        } else {
+          spKicker.textContent = 'Next Daily Reward'; spKicker.style.color = 'var(--primary)';
+          document.getElementById('spotlight-timer').textContent = `Unlocks in ${formatDurationCompact(spUnlockMs - snap.nowMs)}`;
+          spBtn.textContent = 'Preview / Customize';
+        }
+
+        const todayKey = toLocalDateStr(new Date());
+        const pledgedToday = Boolean(state.pledges[todayKey]);
+        const pledgeCount = Object.keys(state.pledges).length;
+        document.getElementById('pledge-streak-label').textContent = `${pledgeCount} check-in${pledgeCount === 1 ? '' : 's'}`;
+        document.getElementById('overview-why-text').textContent = state.why && state.why.trim() ? state.why.trim() : 'Every day you keep a promise to yourself builds self-respect that carries into everything you do.';
+        const pledgeBtn = document.getElementById('btn-daily-pledge');
+        pledgeBtn.disabled = pledgedToday;
+        pledgeBtn.textContent = pledgedToday ? 'Pledged Today' : 'Pledge Today (+15 XP)';
+        pledgeBtn.className = pledgedToday ? 'btn btn-secondary' : 'btn btn-primary';
+        document.getElementById('pledge-status-text').textContent = pledgedToday ? 'Strong work—your daily check-in is recorded.' : 'Earn +15 bonus XP each day you pledge.';
+
+        if (modalDay !== null && !document.getElementById('reward-modal').classList.contains('hidden')) {
+          updateModalLiveStatus(modalDay, snap);
+        }
+      }
+
+      function renderRewardsGrid() {
+        if (!state.startIso) return;
+        const grid = document.getElementById('rewards-grid');
+        const emptyEl = document.getElementById('rewards-empty');
+        const snap = getProgressSnapshot();
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = REWARDS.filter((r) => {
+          const st = getDayStatus(r.day, snap);
+          if (currentFilter === 'ready' && st !== 'ready') return false;
+          if (currentFilter === 'claimed' && st !== 'claimed') return false;
+          if (currentFilter === 'milestones' && !r.isMilestone) return false;
+          if (currentFilter.startsWith('phase-') && r.phase.id !== Number(currentFilter.split('-')[1])) return false;
+          if (q && !`day ${r.day} ${r.title} ${getRewardText(r)} ${r.phase.name}`.toLowerCase().includes(q)) return false;
+          return true;
+        });
+        grid.innerHTML = '';
+        emptyEl.classList.toggle('hidden', filtered.length > 0);
+        const frag = document.createDocumentFragment();
+        for (const r of filtered) {
+          const st = getDayStatus(r.day, snap);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `reward-tile ${st === 'claimed' ? 'claimed' : st === 'ready' ? 'ready' : st === 'active' ? 'active-day' : 'locked'}`;
+          btn.innerHTML = `<span class="text-xs font-bold tabular-nums">${r.day}${r.isMilestone ? ' <span style="color:var(--warning)">★</span>' : ''}</span><span class="text-xs" style="color:${st === 'claimed' ? 'var(--success)' : st === 'ready' ? 'var(--warning)' : st === 'active' ? 'var(--primary)' : 'var(--muted-foreground)'}; font-weight:${st === 'locked' ? 400 : 700};">${st === 'claimed' ? '✓' : st === 'ready' ? 'Claim' : st === 'active' ? 'Today' : `${r.xp} XP`}</span>`;
+          btn.addEventListener('click', () => openRewardModal(r.day));
+          frag.appendChild(btn);
+        }
+        grid.appendChild(frag);
+      }
+
+      function renderMilestones() {
+        if (!state.startIso) return;
+        const container = document.getElementById('milestones-list');
+        const snap = getProgressSnapshot();
+        let reached = 0;
+        container.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        for (const m of MILESTONES) {
+          const isReached = snap.completedDays >= m.day;
+          if (isReached) reached++;
+          const pct = Math.min(100, Math.max(0, (snap.elapsedMs / (m.day * DAY_MS)) * 100));
+          const row = document.createElement('div');
+          row.className = 'surface-subtle milestone-row';
+          if (isReached) {
+            row.style.borderColor = 'color-mix(in srgb, var(--success) 50%, var(--border))';
+            row.style.background = 'color-mix(in srgb, var(--success) 8%, var(--card))';
+          }
+          row.innerHTML = `
+            <div class="flex-row" style="align-items:flex-start; gap:12px;">
+              <div class="milestone-badge tabular-nums" style="background:${isReached ? 'color-mix(in srgb, var(--success) 18%, transparent)' : 'color-mix(in srgb, var(--primary) 13%, transparent)'}; color:${isReached ? 'var(--success)' : 'var(--primary)'};">D${m.day}</div>
+              <div>
+                <div class="text-sm font-bold">${m.rank} — ${m.title} ${isReached ? '<span class="text-xs" style="color:var(--success); margin-left:6px;">Unlocked</span>' : ''}</div>
+                <p class="text-xs muted leading-relaxed" style="margin:3px 0;">${m.desc}</p>
+                <div class="text-xs muted tabular-nums">${isReached ? 'Reached' : 'Target'}: ${formatDateTime(new Date(snap.startMs + m.day * DAY_MS))}</div>
+              </div>
+            </div>
+            <div class="milestone-progress">
+              <div class="flex-between text-xs tabular-nums" style="margin-bottom:5px;">
+                <span class="muted">${pct.toFixed(0)}%</span>
+                <button type="button" class="link-btn" style="color:var(--primary); font-weight:600; text-decoration:none;" data-open-day="${m.day}">Reward</button>
+              </div>
+              <div class="bar-bg" style="height:8px;"><div class="bar-fill" style="width:${pct}%; background:${isReached ? 'var(--success)' : 'var(--primary)'};"></div></div>
+            </div>`;
+          row.querySelector('[data-open-day]').addEventListener('click', () => openRewardModal(m.day));
+          frag.appendChild(row);
+        }
+        container.appendChild(frag);
+        document.getElementById('milestone-summary').textContent = `${reached} / ${MILESTONES.length} milestones reached`;
+      }
+
+      function renderJournal() {
+        const list = document.getElementById('journal-list');
+        list.innerHTML = '';
+        if (!state.journal.length) {
+          list.innerHTML = '<p class="text-xs muted" style="margin:8px 0;">No journal entries yet. Log your first check-in above.</p>';
+          return;
+        }
+        for (const entry of state.journal.slice(0, 20)) {
+          const card = document.createElement('div');
+          card.className = 'surface-subtle stat-box stack-2';
+          const hdr = document.createElement('div');
+          hdr.className = 'flex-between text-xs';
+          const left = document.createElement('div'); left.className = 'flex-row';
+          const badge = document.createElement('span'); badge.className = 'pill'; badge.textContent = entry.mood;
+          const d = document.createElement('span'); d.className = 'muted tabular-nums'; d.textContent = `Day ${entry.day}`;
+          left.append(badge, d);
+          const right = document.createElement('div'); right.className = 'flex-row muted tabular-nums';
+          const dt = document.createElement('span'); dt.textContent = formatShortDate(new Date(entry.dateIso));
+          const del = document.createElement('button'); del.type = 'button'; del.className = 'link-btn'; del.textContent = 'Delete';
+          del.addEventListener('click', () => { state.journal = state.journal.filter((j) => j.id !== entry.id); saveState(); renderJournal(); showToast('Entry removed'); });
+          right.append(dt, del);
+          hdr.append(left, right);
+          const p = document.createElement('p'); p.className = 'text-sm leading-relaxed'; p.style.margin = '0'; p.style.whiteSpace = 'pre-wrap'; p.textContent = entry.text;
+          card.append(hdr, p);
+          list.appendChild(card);
+        }
+      }
+
+      // ─── MODALS & ACTIONS ──────────────────────────────────────────────────
+      function openRewardModal(day) {
+        modalDay = day;
+        const r = REWARDS[day - 1];
+        const snap = getProgressSnapshot();
+        document.getElementById('modal-day-pill').textContent = `Day ${r.day}`;
+        document.getElementById('modal-phase-label').textContent = `${r.phase.name} (${r.phase.range})`;
+        document.getElementById('modal-milestone-tag').classList.toggle('hidden', !r.isMilestone);
+        document.getElementById('modal-title').textContent = r.title;
+        document.getElementById('modal-xp').textContent = `+${r.xp} XP`;
+        document.getElementById('modal-insight').textContent = r.insight;
+        const hasCustom = Boolean(state.customRewards[String(day)]);
+        document.getElementById('modal-custom-reward').value = getRewardText(r);
+        document.getElementById('modal-customized-note').classList.toggle('hidden', !hasCustom);
+        document.getElementById('modal-reset-reward').classList.toggle('hidden', !hasCustom);
+        document.getElementById('modal-unlock-date').textContent = `Unlocks: ${formatDateTime(new Date(snap.startMs + day * DAY_MS))}`;
+        updateModalLiveStatus(day, snap);
+        document.getElementById('reward-modal').classList.remove('hidden');
+      }
+
+      function updateModalLiveStatus(day, snap) {
+        const st = getDayStatus(day, snap);
+        const statusEl = document.getElementById('modal-status-text');
+        const claimBtn = document.getElementById('modal-claim-btn');
+        const claimedDateEl = document.getElementById('modal-claimed-date');
+        const left = snap.startMs + day * DAY_MS - snap.nowMs;
+        if (st === 'claimed') {
+          statusEl.textContent = 'Claimed'; statusEl.style.color = 'var(--success)';
+          claimedDateEl.textContent = `Claimed ${formatShortDate(new Date(state.claimed[String(day)]))}`;
+          claimedDateEl.classList.remove('hidden');
+          claimBtn.textContent = 'Claimed ✓'; claimBtn.disabled = true; claimBtn.className = 'btn btn-secondary btn-full btn-lg';
+        } else if (st === 'ready') {
+          statusEl.textContent = 'Ready to Claim'; statusEl.style.color = 'var(--warning)';
+          claimedDateEl.classList.add('hidden');
+          claimBtn.textContent = `Claim Reward (+${REWARDS[day - 1].xp} XP)`; claimBtn.disabled = false; claimBtn.className = 'btn btn-primary btn-full btn-lg';
+        } else {
+          statusEl.textContent = `${st === 'active' ? 'In Progress' : 'Locked'} · ${formatDurationCompact(left)}`;
+          statusEl.style.color = st === 'active' ? 'var(--primary)' : 'var(--muted-foreground)';
+          claimedDateEl.classList.add('hidden');
+          claimBtn.textContent = `Unlocks in ${formatDurationCompact(left)}`; claimBtn.disabled = true; claimBtn.className = 'btn btn-secondary btn-full btn-lg';
+        }
+      }
+
+      function closeRewardModal() { document.getElementById('reward-modal').classList.add('hidden'); modalDay = null; }
+
+      function claimDay(day) {
+        const snap = getProgressSnapshot();
+        if (getDayStatus(day, snap) !== 'ready') return;
+        state.claimed[String(day)] = new Date().toISOString();
+        saveState();
+        const r = REWARDS[day - 1];
+        launchConfetti(r.isMilestone ? 95 : 52);
+        showToast(`Day ${day} claimed! +${r.xp} XP`);
+        renderAll();
+        if (modalDay === day) updateModalLiveStatus(day, getProgressSnapshot());
+      }
+
+      function claimAllReady() {
+        const snap = getProgressSnapshot();
+        let count = 0, xpGain = 0;
+        for (const r of REWARDS) {
+          if (getDayStatus(r.day, snap) === 'ready') { state.claimed[String(r.day)] = new Date().toISOString(); count++; xpGain += r.xp; }
+        }
+        if (count > 0) {
+          saveState(); launchConfetti(Math.min(120, 45 + count * 4));
+          showToast(`Claimed ${count} reward${count === 1 ? '' : 's'}! +${xpGain} XP`);
+          renderAll();
+        }
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
+        ['overview', 'rewards', 'milestones', 'sos'].forEach((id) => document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tabName));
+        if (tabName === 'rewards') renderRewardsGrid();
+        if (tabName === 'milestones') renderMilestones();
+      }
+
+      function openScheduleModal() {
+        const start = new Date(state.startIso);
+        document.getElementById('edit-date').value = toLocalDateStr(start);
+        document.getElementById('edit-time').value = toLocalTimeStr(start);
+        updateEditPreview();
+        const box = document.getElementById('streak-history-box');
+        const list = document.getElementById('streak-history-list');
+        box.classList.toggle('hidden', !state.history.length);
+        list.innerHTML = '';
+        for (const h of state.history.slice(0, 5)) {
+          const d = document.createElement('div'); d.className = 'flex-between tabular-nums';
+          d.innerHTML = `<span>${formatShortDate(new Date(h.startIso))}</span><strong style="color:var(--foreground);">${h.daysReached} day${h.daysReached === 1 ? '' : 's'}</strong>`;
+          list.appendChild(d);
+        }
+        document.getElementById('schedule-modal').classList.remove('hidden');
+      }
+
+      function updateEditPreview() {
+        const d = parseLocalDateTime(document.getElementById('edit-date').value, document.getElementById('edit-time').value);
+        document.getElementById('edit-preview-end').textContent = d ? formatDateTime(new Date(d.getTime() + TOTAL_MS)) : '—';
+      }
+
+      // ─── BREATHING TIMER ───────────────────────────────────────────────────
+      function stopBreathing() { breathRunning = false; clearInterval(breathInterval); breathInterval = null; document.getElementById('btn-breath-toggle').textContent = 'Start Breathing'; }
+      function resetBreathing() {
+        stopBreathing(); breathStepIdx = 0; breathSecLeft = 4;
+        document.getElementById('breath-phase').textContent = 'Ready';
+        document.getElementById('breath-count').textContent = '4';
+        document.getElementById('breath-orb').style.transform = 'scale(1)';
+      }
+      function toggleBreathing() {
+        if (breathRunning) { stopBreathing(); return; }
+        breathRunning = true; document.getElementById('btn-breath-toggle').textContent = 'Pause';
+        const paint = () => {
+          const p = BREATH_PHASES[breathStepIdx];
+          document.getElementById('breath-phase').textContent = p.label;
+          document.getElementById('breath-count').textContent = String(breathSecLeft);
+          document.getElementById('breath-orb').style.transform = `scale(${p.scale})`;
+        };
+        paint();
+        breathInterval = setInterval(() => {
+          breathSecLeft--;
+          if (breathSecLeft <= 0) {
+            breathStepIdx = (breathStepIdx + 1) % BREATH_PHASES.length;
+            breathSecLeft = 4;
+            if (breathStepIdx === 0) { breathCycles++; document.getElementById('breath-cycles').textContent = `Cycles completed this session: ${breathCycles}`; }
+          }
+          paint();
+        }, 1000);
+      }
+
+      // ─── WIRING ────────────────────────────────────────────────────────────
+      document.getElementById('setup-date').addEventListener('input', updateSetupPreview);
+      document.getElementById('setup-time').addEventListener('input', updateSetupPreview);
+      document.querySelectorAll('.preset-btn').forEach((b) => b.addEventListener('click', () => initSetupDefaults(b.dataset.preset)));
+      document.getElementById('btn-start-challenge').addEventListener('click', () => {
+        const startDate = parseLocalDateTime(document.getElementById('setup-date').value, document.getElementById('setup-time').value);
+        if (!startDate) return showToast('Please choose a valid start date and time.', true);
+        state.startIso = startDate.toISOString(); state.why = document.getElementById('setup-why').value.trim(); state.claimed = {};
+        saveState(); showCorrectScreen(); launchConfetti(60); showToast('90-day challenge locked in!');
+      });
+
+      document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.getElementById('btn-sos-quick').addEventListener('click', () => switchTab('sos'));
+      document.getElementById('btn-edit-schedule').addEventListener('click', openScheduleModal);
+      document.getElementById('btn-new-cycle').addEventListener('click', openScheduleModal);
+      document.getElementById('btn-shuffle-quote').addEventListener('click', () => { state.quoteOffset = (state.quoteOffset + 1) % QUOTES.length; saveState(); updateLiveMetrics(); });
+      document.getElementById('btn-claim-all-top').addEventListener('click', claimAllReady);
+      document.getElementById('btn-claim-all-grid').addEventListener('click', claimAllReady);
+      document.getElementById('btn-go-rewards-top').addEventListener('click', () => switchTab('rewards'));
+
+      document.getElementById('btn-spotlight-action').addEventListener('click', (e) => {
+        const day = Number(e.currentTarget.dataset.day || 1);
+        if (getDayStatus(day, getProgressSnapshot()) === 'ready') claimDay(day);
+        else openRewardModal(day);
+      });
+
+      document.getElementById('btn-daily-pledge').addEventListener('click', () => {
+        const key = toLocalDateStr(new Date());
+        if (state.pledges[key]) return;
+        state.pledges[key] = true; saveState(); launchConfetti(36); showToast('Today’s pledge locked in! +15 XP'); updateLiveMetrics();
+      });
+
+      document.querySelectorAll('.filter-chip').forEach((chip) => chip.addEventListener('click', () => {
+        currentFilter = chip.dataset.filter;
+        document.querySelectorAll('.filter-chip').forEach((c) => c.classList.toggle('active', c === chip));
+        renderRewardsGrid();
+      }));
+      document.getElementById('reward-search').addEventListener('input', (e) => { searchQuery = e.target.value; renderRewardsGrid(); });
+
+      document.getElementById('modal-close').addEventListener('click', closeRewardModal);
+      document.getElementById('reward-modal').addEventListener('click', (e) => { if (e.target.id === 'reward-modal') closeRewardModal(); });
+      document.getElementById('modal-claim-btn').addEventListener('click', () => { if (modalDay !== null) claimDay(modalDay); });
+      document.getElementById('modal-save-reward').addEventListener('click', () => {
+        if (modalDay === null) return;
+        const val = document.getElementById('modal-custom-reward').value.trim();
+        const def = REWARDS[modalDay - 1].defaultReward;
+        if (!val || val === def) delete state.customRewards[String(modalDay)];
+        else state.customRewards[String(modalDay)] = val;
+        saveState();
+        const hasCustom = Boolean(state.customRewards[String(modalDay)]);
+        document.getElementById('modal-customized-note').classList.toggle('hidden', !hasCustom);
+        document.getElementById('modal-reset-reward').classList.toggle('hidden', !hasCustom);
+        updateLiveMetrics(); renderRewardsGrid(); showToast('Reward idea saved');
+      });
+      document.getElementById('modal-reset-reward').addEventListener('click', () => {
+        if (modalDay === null) return;
+        delete state.customRewards[String(modalDay)]; saveState();
+        document.getElementById('modal-custom-reward').value = REWARDS[modalDay - 1].defaultReward;
+        document.getElementById('modal-customized-note').classList.add('hidden');
+        document.getElementById('modal-reset-reward').classList.add('hidden');
+        updateLiveMetrics(); showToast('Default reward restored');
+      });
+
+      document.getElementById('edit-date').addEventListener('input', updateEditPreview);
+      document.getElementById('edit-time').addEventListener('input', updateEditPreview);
+      document.getElementById('schedule-modal-close').addEventListener('click', () => document.getElementById('schedule-modal').classList.add('hidden'));
+      document.getElementById('schedule-modal').addEventListener('click', (e) => { if (e.target.id === 'schedule-modal') document.getElementById('schedule-modal').classList.add('hidden'); });
+      document.getElementById('btn-save-schedule').addEventListener('click', () => {
+        const d = parseLocalDateTime(document.getElementById('edit-date').value, document.getElementById('edit-time').value);
+        if (!d) return showToast('Please select a valid date and time.', true);
+        state.startIso = d.toISOString();
+        const snap = getProgressSnapshot();
+        Object.keys(state.claimed).forEach((k) => { if (Number(k) > snap.completedDays) delete state.claimed[k]; });
+        saveState(); document.getElementById('schedule-modal').classList.add('hidden'); renderAll(); showToast('Schedule updated — 90-day target recalculated');
+      });
+      document.getElementById('btn-restart-now').addEventListener('click', () => {
+        const snap = getProgressSnapshot();
+        state.history.unshift({ startIso: state.startIso, endIso: new Date().toISOString(), daysReached: snap.completedDays });
+        state.startIso = new Date().toISOString(); state.claimed = {};
+        saveState(); document.getElementById('schedule-modal').classList.add('hidden'); renderAll(); showToast('Fresh 90-day clock started. Keep moving forward.');
+      });
+
+      document.getElementById('btn-breath-toggle').addEventListener('click', toggleBreathing);
+      document.getElementById('btn-breath-reset').addEventListener('click', resetBreathing);
+      document.getElementById('btn-save-why').addEventListener('click', () => { state.why = document.getElementById('sos-why-input').value.trim(); saveState(); updateLiveMetrics(); showToast('Personal reminder saved'); });
+      document.querySelectorAll('.mood-btn').forEach((b) => b.addEventListener('click', () => {
+        selectedMood = b.dataset.mood;
+        document.querySelectorAll('.mood-btn').forEach((x) => x.classList.toggle('active', x === b));
+      }));
+      document.getElementById('btn-add-journal').addEventListener('click', () => {
+        const input = document.getElementById('journal-input');
+        const text = input.value.trim();
+        if (!text) return showToast('Write a quick reflection first.', true);
+        const snap = getProgressSnapshot();
+        state.journal.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, dateIso: new Date().toISOString(), day: Math.max(1, snap.currentDay), mood: selectedMood, text });
+        input.value = ''; saveState(); renderJournal(); showToast('Journal entry saved');
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeRewardModal();
+          document.getElementById('schedule-modal').classList.add('hidden');
+          document.getElementById('install-modal').classList.add('hidden');
+        }
+      });
+
+      // Boot
+      initTheme();
+      loadState();
+      showCorrectScreen();
+    })();
+  </script>
+</body>
+</html>

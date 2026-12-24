@@ -306,14 +306,22 @@
     .hero-card { padding: 22px; }
     .hero-grid { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: center; }
     .ring-wrap { display: flex; flex-direction: column; align-items: center; }
-    .ring-box { position: relative; width: 212px; height: 212px; display: flex; align-items: center; justify-content: center; }
+    .ring-box { position: relative; width: 212px; height: 212px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: none; border: none; padding: 0; color: inherit; }
+    .ring-box:focus-visible { outline: 2px solid var(--primary); outline-offset: 6px; border-radius: 50%; }
     .ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
     .ring-track { stroke: color-mix(in srgb, var(--foreground) 12%, transparent); }
-    .ring-fill { stroke: var(--primary); transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .ring-fill { stroke: var(--primary); transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease; }
+    .ring-fill.reverse { stroke: var(--warning); }
     .ring-fill.complete { stroke: var(--success); }
     .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 12px; }
     .ring-day { font-size: 48px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; margin: 4px 0; }
-    .hero-timer { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0; }
+    .ring-toggle-hint { margin-top: 6px; font-size: 12px; color: var(--muted-foreground); background: none; border: none; padding: 2px 6px; cursor: pointer; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted-foreground) 45%, transparent); text-underline-offset: 2px; }
+    .ring-toggle-hint:hover { color: var(--foreground); }
+    .timer-pair { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .timer-box { padding: 13px 14px; border-radius: 13px; background: var(--content); border: 1px solid var(--border); }
+    .timer-box.reverse-box { background: color-mix(in srgb, var(--warning) 8%, var(--content)); border-color: color-mix(in srgb, var(--warning) 35%, var(--border)); }
+    .timer-box.reverse-done { background: color-mix(in srgb, var(--success) 9%, var(--content)); border-color: color-mix(in srgb, var(--success) 42%, var(--border)); }
+    .hero-timer { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0 3px; white-space: nowrap; }
     .stat-box { padding: 11px 13px; }
     .kpi-card { padding: 16px; }
     .kpi-val { font-size: 24px; font-weight: 700; line-height: 1.2; margin-top: 4px; }
@@ -464,7 +472,8 @@
       .grid-3 { grid-template-columns: repeat(3, 1fr); }
       .setup-foot { flex-direction: row; align-items: center; justify-content: space-between; }
       .hero-card { padding: 28px; }
-      .hero-timer { font-size: 30px; }
+      .timer-pair { grid-template-columns: repeat(2, 1fr); }
+      .hero-timer { font-size: 21px; }
       .controls-row { flex-direction: row; align-items: center; justify-content: space-between; }
       .search-input { width: 210px !important; flex-shrink: 0; }
       .rewards-grid { grid-template-columns: repeat(6, 1fr); gap: 10px; }
@@ -635,7 +644,7 @@
         <div class="surface-card hero-card">
           <div class="hero-grid">
             <div class="ring-wrap">
-              <div class="ring-box">
+              <button id="btn-ring-toggle" type="button" class="ring-box" aria-label="Toggle progress ring between elapsed and reverse countdown">
                 <svg class="ring-svg" viewBox="0 0 200 200" aria-hidden="true">
                   <circle class="ring-track" cx="100" cy="100" r="86" stroke-width="11" fill="none" />
                   <circle id="hero-ring-fill" class="ring-fill" cx="100" cy="100" r="86" stroke-width="11" fill="none" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540.35" />
@@ -645,15 +654,23 @@
                   <span id="hero-day-big" class="ring-day tabular-nums">1</span>
                   <span id="hero-of-label" class="text-xs muted tabular-nums">of 90 · 0.0%</span>
                 </div>
-              </div>
+              </button>
               <div id="hero-phase-label" class="text-xs font-semibold" style="margin-top:8px; color:var(--primary);">Phase 1: Ignition</div>
+              <button id="btn-ring-mode-text" type="button" class="ring-toggle-hint">Show remaining in ring</button>
             </div>
 
             <div class="stack-4">
-              <div>
-                <div id="hero-status-heading" class="kicker muted">Time Elapsed</div>
-                <div id="hero-live-elapsed" class="hero-timer tabular-nums">00d : 00h : 00m : 00s</div>
-                <p id="hero-live-remaining" class="text-xs muted tabular-nums" style="margin:0;">90d 00h 00m remaining until Day 90 completion</p>
+              <div class="timer-pair">
+                <div class="timer-box">
+                  <div id="hero-status-heading" class="kicker muted">Time Elapsed</div>
+                  <div id="hero-live-elapsed" class="hero-timer tabular-nums">00d 00h 00m 00s</div>
+                  <p id="hero-elapsed-sub" class="text-xs muted tabular-nums" style="margin:0;">Counting up from start</p>
+                </div>
+                <div id="hero-reverse-box" class="timer-box reverse-box">
+                  <div id="hero-reverse-heading" class="kicker" style="color:var(--warning);">Reverse Timer</div>
+                  <div id="hero-live-reverse" class="hero-timer tabular-nums">90d 00h 00m 00s</div>
+                  <p id="hero-live-remaining" class="text-xs muted tabular-nums" style="margin:0;">Left until Day 90</p>
+                </div>
               </div>
 
               <div class="grid-2">
@@ -1270,7 +1287,7 @@
       // ─── APP STATE ─────────────────────────────────────────────────────────
       let state = {
         startIso: null, why: '', claimed: {}, customRewards: {},
-        pledges: {}, journal: [], history: [], quoteOffset: 0
+        pledges: {}, journal: [], history: [], quoteOffset: 0, ringMode: 'elapsed'
       };
       let currentFilter = 'all';
       let searchQuery = '';
@@ -1299,6 +1316,7 @@
               state.pledges = state.pledges || {};
               state.journal = Array.isArray(state.journal) ? state.journal : [];
               state.history = Array.isArray(state.history) ? state.history : [];
+              state.ringMode = state.ringMode === 'reverse' ? 'reverse' : 'elapsed';
             }
           }
         } catch (err) {}
@@ -1324,7 +1342,7 @@
 
       function formatDurationHMS(ms) {
         const clamped = Math.max(0, Math.floor(ms / 1000));
-        return `${pad2(Math.floor(clamped / 86400))}d : ${pad2(Math.floor((clamped % 86400) / 3600))}h : ${pad2(Math.floor((clamped % 3600) / 60))}m : ${pad2(clamped % 60)}s`;
+        return `${pad2(Math.floor(clamped / 86400))}d ${pad2(Math.floor((clamped % 86400) / 3600))}h ${pad2(Math.floor((clamped % 3600) / 60))}m ${pad2(clamped % 60)}s`;
       }
       function formatDurationCompact(ms) {
         const clamped = Math.max(0, Math.floor(ms / 1000));
@@ -1491,40 +1509,79 @@
         }
 
         document.getElementById('completion-banner').classList.toggle('hidden', !snap.isComplete);
+        const isReverseRing = state.ringMode === 'reverse' && !snap.isComplete && !snap.isFuture;
         const ringFill = document.getElementById('hero-ring-fill');
-        ringFill.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - snap.pct / 100));
+        const ringPct = isReverseRing ? (100 - snap.pct) : snap.pct;
+        ringFill.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - ringPct / 100));
         ringFill.classList.toggle('complete', snap.isComplete);
+        ringFill.classList.toggle('reverse', isReverseRing);
 
         const ringLabel = document.getElementById('hero-ring-label');
         const dayBig = document.getElementById('hero-day-big');
         const ofLabel = document.getElementById('hero-of-label');
         const phaseLabel = document.getElementById('hero-phase-label');
+        const ringModeBtn = document.getElementById('btn-ring-mode-text');
 
         if (snap.isFuture) {
           ringLabel.textContent = 'Starts In'; dayBig.textContent = String(Math.ceil((snap.startMs - snap.nowMs) / DAY_MS));
           ofLabel.textContent = 'days · scheduled'; phaseLabel.textContent = 'Preparing for Ignition';
+          ringModeBtn.classList.add('hidden');
         } else if (snap.isComplete) {
           ringLabel.textContent = 'Completed'; dayBig.textContent = '90';
           ofLabel.textContent = 'of 90 · 100%'; phaseLabel.textContent = 'Challenge Complete · Apex Reborn';
+          ringModeBtn.classList.add('hidden');
+        } else if (isReverseRing) {
+          const daysLeftExact = Math.ceil(snap.remainingMs / DAY_MS);
+          const ph = getPhase(snap.currentDay);
+          ringLabel.textContent = 'Left'; dayBig.textContent = String(daysLeftExact);
+          ofLabel.textContent = `day${daysLeftExact === 1 ? '' : 's'} · ${(100 - snap.pct).toFixed(1)}%`;
+          phaseLabel.textContent = `Phase ${ph.id}: ${ph.name} (${ph.range})`;
+          ringModeBtn.classList.remove('hidden');
+          ringModeBtn.textContent = 'Show elapsed day in ring';
         } else {
           const ph = getPhase(snap.currentDay);
           ringLabel.textContent = 'Day'; dayBig.textContent = String(snap.currentDay);
           ofLabel.textContent = `of 90 · ${snap.pct.toFixed(1)}%`; phaseLabel.textContent = `Phase ${ph.id}: ${ph.name} (${ph.range})`;
+          ringModeBtn.classList.remove('hidden');
+          ringModeBtn.textContent = 'Show remaining in ring';
         }
 
         const headingEl = document.getElementById('hero-status-heading');
         const elapsedEl = document.getElementById('hero-live-elapsed');
+        const elapsedSubEl = document.getElementById('hero-elapsed-sub');
+        const revBox = document.getElementById('hero-reverse-box');
+        const revHeading = document.getElementById('hero-reverse-heading');
+        const revEl = document.getElementById('hero-live-reverse');
         const remEl = document.getElementById('hero-live-remaining');
+
+        revBox.classList.toggle('reverse-done', snap.isComplete);
+        revBox.classList.toggle('reverse-box', !snap.isComplete);
+
         if (snap.isFuture) {
-          headingEl.textContent = 'Countdown to Start'; elapsedEl.textContent = formatDurationHMS(snap.startMs - snap.nowMs);
-          remEl.textContent = 'Your 90-day clock begins automatically at your set start time.';
+          headingEl.textContent = 'Starts In';
+          elapsedEl.textContent = formatDurationHMS(snap.startMs - snap.nowMs);
+          elapsedSubEl.textContent = 'Waiting for start time';
+          revHeading.textContent = 'Reverse Timer';
+          revHeading.style.color = 'var(--warning)';
+          revEl.textContent = formatDurationHMS(TOTAL_MS);
+          remEl.textContent = 'Full 90 days waiting';
         } else if (snap.isComplete) {
-          headingEl.textContent = 'Total Time Clean'; elapsedEl.textContent = formatDurationHMS(snap.elapsedMs);
+          headingEl.textContent = 'Total Time Clean';
+          elapsedEl.textContent = formatDurationHMS(snap.elapsedMs);
           const extraDays = Math.floor((snap.elapsedMs - TOTAL_MS) / DAY_MS);
-          remEl.textContent = extraDays > 0 ? `Finished 90 days + ${extraDays} bonus day${extraDays === 1 ? '' : 's'} strong!` : 'Exact 90-day target reached!';
+          elapsedSubEl.textContent = extraDays > 0 ? `+${extraDays} bonus day${extraDays === 1 ? '' : 's'} beyond 90!` : 'Counting bonus time';
+          revHeading.textContent = 'Reverse Timer';
+          revHeading.style.color = 'var(--success)';
+          revEl.textContent = '00d 00h 00m 00s';
+          remEl.textContent = 'Day 90 target reached!';
         } else {
-          headingEl.textContent = 'Time Elapsed'; elapsedEl.textContent = formatDurationHMS(snap.elapsedMs);
-          remEl.textContent = `${formatDurationCompact(snap.remainingMs)} remaining until Day 90 completion`;
+          headingEl.textContent = 'Time Elapsed';
+          elapsedEl.textContent = formatDurationHMS(snap.elapsedMs);
+          elapsedSubEl.textContent = 'Counting up from start';
+          revHeading.textContent = 'Reverse Timer';
+          revHeading.style.color = 'var(--warning)';
+          revEl.textContent = formatDurationHMS(snap.remainingMs);
+          remEl.textContent = 'Left until Day 90';
         }
 
         document.getElementById('overview-start-str').textContent = formatDateTime(new Date(snap.startMs));
@@ -1906,6 +1963,17 @@
         state.journal.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, dateIso: new Date().toISOString(), day: Math.max(1, snap.currentDay), mood: selectedMood, text });
         input.value = ''; saveState(); renderJournal(); showToast('Journal entry saved');
       });
+
+      function toggleRingMode() {
+        if (!state.startIso) return;
+        const snap = getProgressSnapshot();
+        if (snap.isFuture || snap.isComplete) return;
+        state.ringMode = state.ringMode === 'reverse' ? 'elapsed' : 'reverse';
+        saveState();
+        updateLiveMetrics();
+      }
+      document.getElementById('btn-ring-toggle').addEventListener('click', toggleRingMode);
+      document.getElementById('btn-ring-mode-text').addEventListener('click', toggleRingMode);
 
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {

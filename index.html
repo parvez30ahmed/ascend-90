@@ -651,7 +651,7 @@
                 </svg>
                 <div class="ring-center">
                   <span id="hero-ring-label" class="kicker muted">Day</span>
-                  <span id="hero-day-big" class="ring-day tabular-nums">1</span>
+                  <span id="hero-day-big" class="ring-day tabular-nums">0</span>
                   <span id="hero-of-label" class="text-xs muted tabular-nums">of 90 · 0.0%</span>
                 </div>
               </button>
@@ -1361,15 +1361,16 @@
         const remainingMs = Math.max(0, endMs - nowMs);
         const completedDays = Math.min(TOTAL_DAYS, Math.floor(elapsedMs / DAY_MS));
         const isComplete = elapsedMs >= TOTAL_MS;
-        const currentDay = isFuture ? 0 : (isComplete ? TOTAL_DAYS : completedDays + 1);
+        const currentDay = isFuture ? 0 : completedDays;
+        const nextDay = isFuture ? 1 : Math.min(TOTAL_DAYS, completedDays + 1);
         const pct = Math.min(100, (elapsedMs / TOTAL_MS) * 100);
-        return { nowMs, startMs, endMs, isFuture, elapsedMs, remainingMs, completedDays, isComplete, currentDay, pct };
+        return { nowMs, startMs, endMs, isFuture, elapsedMs, remainingMs, completedDays, isComplete, currentDay, nextDay, pct };
       }
 
       function getDayStatus(day, snap) {
         if (state.claimed[String(day)]) return 'claimed';
         if (day <= snap.completedDays) return 'ready';
-        if (!snap.isFuture && day === snap.currentDay && !snap.isComplete) return 'active';
+        if (!snap.isFuture && day === snap.nextDay && !snap.isComplete) return 'active';
         return 'locked';
       }
 
@@ -1458,8 +1459,8 @@
         else {
           const completed = Math.floor(Math.max(0, diff) / DAY_MS);
           statusEl.textContent = completed > 0
-            ? `You’re already on Day ${completed + 1}! ${completed} daily reward${completed === 1 ? '' : 's'} will unlock immediately.`
-            : `Day 1 starts immediately. Your first daily reward unlocks in ${formatDurationCompact(DAY_MS - Math.max(0, diff))}.`;
+            ? `You’re on Day ${completed}! ${completed} daily reward${completed === 1 ? '' : 's'} will unlock immediately.`
+            : `Starts at Day 0 immediately. Day 1 & your first reward unlock in ${formatDurationCompact(DAY_MS - Math.max(0, diff))}.`;
         }
       }
 
@@ -1600,7 +1601,7 @@
         document.getElementById('stat-rank').textContent = getCurrentRank(snap.completedDays);
         document.getElementById('stat-remaining').textContent = String(snap.isFuture ? TOTAL_DAYS : Math.max(0, TOTAL_DAYS - snap.completedDays));
 
-        const sp = readyDays.length > 0 ? REWARDS[readyDays[0] - 1] : REWARDS[Math.min(TOTAL_DAYS - 1, Math.max(0, (snap.currentDay || 1) - 1))];
+        const sp = readyDays.length > 0 ? REWARDS[readyDays[0] - 1] : REWARDS[Math.min(TOTAL_DAYS - 1, Math.max(0, snap.nextDay - 1))];
         const spStatus = getDayStatus(sp.day, snap);
         const spUnlockMs = snap.startMs + sp.day * DAY_MS;
         const spKicker = document.getElementById('spotlight-kicker');
@@ -1663,7 +1664,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `reward-tile ${st === 'claimed' ? 'claimed' : st === 'ready' ? 'ready' : st === 'active' ? 'active-day' : 'locked'}`;
-          btn.innerHTML = `<span class="text-xs font-bold tabular-nums">${r.day}${r.isMilestone ? ' <span style="color:var(--warning)">★</span>' : ''}</span><span class="text-xs" style="color:${st === 'claimed' ? 'var(--success)' : st === 'ready' ? 'var(--warning)' : st === 'active' ? 'var(--primary)' : 'var(--muted-foreground)'}; font-weight:${st === 'locked' ? 400 : 700};">${st === 'claimed' ? '✓' : st === 'ready' ? 'Claim' : st === 'active' ? 'Today' : `${r.xp} XP`}</span>`;
+          btn.innerHTML = `<span class="text-xs font-bold tabular-nums">${r.day}${r.isMilestone ? ' <span style="color:var(--warning)">★</span>' : ''}</span><span class="text-xs" style="color:${st === 'claimed' ? 'var(--success)' : st === 'ready' ? 'var(--warning)' : st === 'active' ? 'var(--primary)' : 'var(--muted-foreground)'}; font-weight:${st === 'locked' ? 400 : 700};">${st === 'claimed' ? '✓' : st === 'ready' ? 'Claim' : st === 'active' ? 'Next' : `${r.xp} XP`}</span>`;
           btn.addEventListener('click', () => openRewardModal(r.day));
           frag.appendChild(btn);
         }
@@ -1960,7 +1961,7 @@
         const text = input.value.trim();
         if (!text) return showToast('Write a quick reflection first.', true);
         const snap = getProgressSnapshot();
-        state.journal.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, dateIso: new Date().toISOString(), day: Math.max(1, snap.currentDay), mood: selectedMood, text });
+        state.journal.unshift({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, dateIso: new Date().toISOString(), day: snap.currentDay, mood: selectedMood, text });
         input.value = ''; saveState(); renderJournal(); showToast('Journal entry saved');
       });
 

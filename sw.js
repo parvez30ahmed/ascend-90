@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ascend-90-v3';
+const CACHE_NAME = 'ascend-90-v4';
 const ASSETS = [
   './',
   './index.html',

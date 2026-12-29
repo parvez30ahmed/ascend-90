@@ -382,12 +382,18 @@
     .reward-tile:hover { transform: translateY(-2px); border-color: var(--primary); }
     .reward-tile.claimed { background: color-mix(in srgb, var(--success) 13%, var(--card)); border-color: color-mix(in srgb, var(--success) 55%, var(--border)); }
     .reward-tile.ready { background: color-mix(in srgb, var(--warning) 16%, var(--card)); border-color: color-mix(in srgb, var(--warning) 70%, var(--border)); animation: subtlePulse 2.4s ease-in-out infinite; }
-    .reward-tile.active-day { background: color-mix(in srgb, var(--primary) 12%, var(--card)); border-color: var(--primary); }
+    .reward-tile.active-day,
+    .reward-tile.running-day { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary), 0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent); }
+    .reward-tile.active-day { background: color-mix(in srgb, var(--primary) 12%, var(--card)); }
     .reward-tile.locked { opacity: 0.72; }
     .reward-tile.day-zero { border-style: dashed; border-color: color-mix(in srgb, var(--primary) 55%, var(--border)); }
+    .reward-tile.day-zero.running-day { border-style: solid; border-color: var(--primary); }
     .sidequest-card { padding: 18px 20px; border: 1px solid color-mix(in srgb, var(--warning) 35%, var(--border)); background: color-mix(in srgb, var(--warning) 5%, var(--card)); }
     .sidequest-card.unlocked { border-color: color-mix(in srgb, var(--warning) 62%, var(--border)); background: color-mix(in srgb, var(--warning) 10%, var(--card)); }
     .sidequest-card.complete { border-color: color-mix(in srgb, var(--success) 60%, var(--border)); background: color-mix(in srgb, var(--success) 9%, var(--card)); }
+    .big100-date-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .big100-date-grid { grid-template-columns: repeat(2, 1fr); } }
+    .big100-date-box { padding: 10px 12px; border-radius: 11px; background: color-mix(in srgb, var(--background) 65%, var(--card)); border: 1px solid color-mix(in srgb, var(--warning) 28%, var(--border)); }
     .sidequest-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     @media (min-width: 820px) { .sidequest-grid { grid-template-columns: repeat(10, 1fr); gap: 10px; } }
 
@@ -573,13 +579,17 @@
           </div>
           <div class="grid-2">
             <div>
-              <div class="text-xs muted">Starts</div>
+              <div class="text-xs muted">Starts (Day 0)</div>
               <div id="setup-preview-start" class="text-sm font-semibold tabular-nums" style="margin-top:2px;">—</div>
             </div>
             <div>
               <div class="text-xs muted">Finishes (Day 90)</div>
               <div id="setup-preview-end" class="text-sm font-semibold tabular-nums" style="margin-top:2px; color:var(--success);">—</div>
             </div>
+          </div>
+          <div style="padding-top:8px; border-top:1px solid var(--border); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+            <span class="text-xs muted">Big 100 Side Quest Target (Day 100)</span>
+            <span id="setup-preview-100" class="text-xs font-semibold tabular-nums" style="color:var(--warning);">—</span>
           </div>
           <p id="setup-preview-status" class="preview-divider">—</p>
         </div>
@@ -757,6 +767,16 @@
             </div>
             <button id="btn-go-big100" type="button" class="btn btn-warning-outline">Preview Side Quest</button>
           </div>
+          <div class="big100-date-grid">
+            <div class="big100-date-box">
+              <div class="text-xs muted">Day 100 Target Date</div>
+              <div id="big100-target-date" class="text-xs font-semibold tabular-nums" style="margin-top:3px; color:var(--warning);">—</div>
+            </div>
+            <div class="big100-date-box">
+              <div id="big100-live-timer-label" class="text-xs muted">100-Day Countdown Timer</div>
+              <div id="big100-live-timer" class="text-sm font-bold tabular-nums" style="margin-top:3px;">100d 00h 00m 00s</div>
+            </div>
+          </div>
           <div class="stack-1">
             <div class="flex-between text-xs tabular-nums">
               <span id="big100-progress-label" class="muted">0 / 10 bonus days</span>
@@ -815,7 +835,10 @@
         <div class="surface-card pad-card stack-4">
           <div class="flex-between">
             <div>
-              <h2 class="text-lg font-bold" style="margin:0;">Daily Rewards (Days 0–90)</h2>
+              <div class="flex-row" style="flex-wrap:wrap; margin-bottom:4px;">
+                <h2 class="text-lg font-bold" style="margin:0;">Daily Rewards (Days 0–90)</h2>
+                <span id="rewards-running-pill" class="pill tabular-nums">Day 0 Running</span>
+              </div>
               <p class="text-xs muted" style="margin:3px 0 0;">Start immediately with Day 0 — Ground Zero, then unlock one unique reward every 24 hours through Day 90.</p>
             </div>
             <button id="btn-claim-all-grid" type="button" class="hidden btn btn-primary">Claim All Ready</button>
@@ -840,7 +863,7 @@
           <div class="legend-row">
             <span class="legend-item"><span class="dot-sq" style="background:var(--success);"></span> Claimed</span>
             <span class="legend-item"><span class="dot-sq" style="background:var(--warning);"></span> Ready to Claim</span>
-            <span class="legend-item"><span class="dot-sq" style="background:var(--primary);"></span> Next</span>
+            <span class="legend-item"><span class="dot-sq" style="border:2px solid var(--primary); background:transparent;"></span> Running Now</span>
             <span class="legend-item"><span class="dot-sq" style="background:var(--content); border:1px solid var(--border);"></span> Locked</span>
             <span class="legend-item"><span style="color:var(--warning); font-weight:700;">★</span> Major Milestone</span>
           </div>
@@ -861,6 +884,16 @@
               <p id="big100-grid-desc" class="text-xs muted" style="margin:3px 0 0;">Ten elite bonus rewards after completing Day 90. Tap any day to preview or customize its reward.</p>
             </div>
             <span id="big100-grid-count" class="text-xs font-semibold tabular-nums" style="color:var(--warning);">0 / 10 claimed</span>
+          </div>
+          <div class="big100-date-grid">
+            <div class="big100-date-box">
+              <div class="text-xs muted">Day 100 Target Date</div>
+              <div id="big100-grid-target-date" class="text-xs font-semibold tabular-nums" style="margin-top:3px; color:var(--warning);">—</div>
+            </div>
+            <div class="big100-date-box">
+              <div class="text-xs muted">100-Day Countdown Timer</div>
+              <div id="big100-grid-live-timer" class="text-sm font-bold tabular-nums" style="margin-top:3px;">100d 00h 00m 00s</div>
+            </div>
           </div>
           <div id="big100-grid" class="sidequest-grid"></div>
         </div>
@@ -1023,9 +1056,15 @@
         </label>
       </div>
 
-      <div class="surface-subtle stat-box text-xs">
-        <div class="muted">New 90-Day Finish Line</div>
-        <div id="edit-preview-end" class="font-semibold tabular-nums" style="color:var(--success); margin-top:3px;">—</div>
+      <div class="surface-subtle stat-box text-xs stack-2">
+        <div>
+          <div class="muted">New 90-Day Finish Line</div>
+          <div id="edit-preview-end" class="font-semibold tabular-nums" style="color:var(--success); margin-top:2px;">—</div>
+        </div>
+        <div style="padding-top:6px; border-top:1px solid var(--border);">
+          <div class="muted">Big 100 Side Quest Target (Day 100)</div>
+          <div id="edit-preview-100" class="font-semibold tabular-nums" style="color:var(--warning); margin-top:2px;">—</div>
+        </div>
       </div>
 
       <button id="btn-save-schedule" type="button" class="btn btn-primary btn-full">Update Schedule</button>
@@ -1479,7 +1518,6 @@
         if (snap.isFuture) return 'locked';
         if (day === 0) return 'ready';
         if (day <= snap.completedDaysRaw) return 'ready';
-        if (day === snap.nextDay && !snap.isBig100Complete) return 'active';
         return 'locked';
       }
 
@@ -1559,10 +1597,12 @@
         const startDate = parseLocalDateTime(document.getElementById('setup-date').value, document.getElementById('setup-time').value);
         const startEl = document.getElementById('setup-preview-start');
         const endEl = document.getElementById('setup-preview-end');
+        const end100El = document.getElementById('setup-preview-100');
         const statusEl = document.getElementById('setup-preview-status');
-        if (!startDate) { startEl.textContent = '—'; endEl.textContent = '—'; statusEl.textContent = 'Select a valid date and time.'; return; }
+        if (!startDate) { startEl.textContent = '—'; endEl.textContent = '—'; end100El.textContent = '—'; statusEl.textContent = 'Select a valid date and time.'; return; }
         startEl.textContent = formatDateTime(startDate);
         endEl.textContent = formatDateTime(new Date(startDate.getTime() + TOTAL_MS));
+        end100El.textContent = formatDateTime(new Date(startDate.getTime() + BIG100_MS));
         const diff = Date.now() - startDate.getTime();
         if (diff < -60000) statusEl.textContent = `Starts in ${formatDurationCompact(-diff)} — Day 0 reward unlocks at start.`;
         else if (diff >= BIG100_MS) statusEl.textContent = 'All 90 days + the Big 100 side quest rewards are unlocked!';
@@ -1776,6 +1816,33 @@
         b100Bar.style.background = snap.isBig100Complete ? 'var(--success)' : 'var(--warning)';
         b100ProgLbl.textContent = `${bonusDaysDone} / 10 bonus days`;
 
+        // Live 100-day target date & ticking countdown timer (Overview + Rewards panel)
+        const big100DateStr = formatDateTime(new Date(snap.big100EndMs));
+        const big100TimerStr = snap.isFuture
+          ? formatDurationHMS(BIG100_MS)
+          : (snap.isBig100Complete ? '00d 00h 00m 00s' : formatDurationHMS(snap.big100RemainingMs));
+        const big100TimerColor = snap.isBig100Complete ? 'var(--success)' : 'var(--warning)';
+        document.getElementById('big100-target-date').textContent = big100DateStr;
+        document.getElementById('big100-grid-target-date').textContent = big100DateStr;
+        const b100LiveEl = document.getElementById('big100-live-timer');
+        const b100GridLiveEl = document.getElementById('big100-grid-live-timer');
+        b100LiveEl.textContent = big100TimerStr;
+        b100GridLiveEl.textContent = big100TimerStr;
+        b100LiveEl.style.color = big100TimerColor;
+        b100GridLiveEl.style.color = big100TimerColor;
+        document.getElementById('big100-live-timer-label').textContent = snap.isBig100Complete
+          ? '100-Day Countdown Complete'
+          : (snap.isFuture ? 'Total Side Quest Duration' : '100-Day Countdown Timer');
+
+        const runningPill = document.getElementById('rewards-running-pill');
+        if (snap.isFuture) {
+          runningPill.textContent = 'Starts Soon';
+        } else if (snap.isBig100Complete) {
+          runningPill.textContent = 'Day 100 Complete ★';
+        } else {
+          runningPill.textContent = `Day ${snap.currentDay} Running`;
+        }
+
         if (snap.isBig100Complete) {
           b100Pill.textContent = 'Completed ★';
           b100Pill.style.background = 'color-mix(in srgb, var(--success) 20%, transparent)';
@@ -1797,7 +1864,7 @@
           b100Pill.style.background = 'color-mix(in srgb, var(--warning) 20%, transparent)';
           b100Pill.style.color = 'var(--warning)';
           b100Desc.textContent = 'Complete your 90-day challenge to unlock 10 prestige bonus days, Centurion rank, and +3,035 bonus XP.';
-          b100Timer.textContent = snap.isFuture ? 'Unlocks after Day 90' : `Unlocks in ${formatDurationCompact(snap.remainingMs)}`;
+          b100Timer.textContent = snap.isFuture ? 'Unlocks after Day 90' : `Unlocks after Day 90 (${formatDurationCompact(snap.remainingMs)})`;
           b100Timer.style.color = 'var(--warning)';
           b100Btn.textContent = 'Preview Side Quest';
         }
@@ -1845,13 +1912,24 @@
 
       function buildRewardTile(r, snap) {
         const st = getDayStatus(r.day, snap);
+        const isRunning = !snap.isFuture && !snap.isBig100Complete && r.day === snap.currentDay;
         const btn = document.createElement('button');
         btn.type = 'button';
-        const extraCls = r.day === 0 ? ' day-zero' : '';
-        btn.className = `reward-tile${extraCls} ${st === 'claimed' ? 'claimed' : st === 'ready' ? 'ready' : st === 'active' ? 'active-day' : 'locked'}`;
-        btn.setAttribute('aria-label', `Day ${r.day}: ${r.title} (${st})`);
+        const extraCls = (r.day === 0 ? ' day-zero' : '') + (isRunning ? ' running-day' : '');
+        btn.className = `reward-tile${extraCls} ${st === 'claimed' ? 'claimed' : st === 'ready' ? 'ready' : 'locked'}`;
+        btn.setAttribute('aria-label', `Day ${r.day}: ${r.title} (${isRunning ? 'running now, ' : ''}${st})`);
         const topLabel = r.day === 0 ? 'D0' : String(r.day);
-        btn.innerHTML = `<span class="text-xs font-bold tabular-nums">${topLabel}${r.isMilestone ? ' <span style="color:var(--warning)">★</span>' : ''}</span><span class="text-xs" style="color:${st === 'claimed' ? 'var(--success)' : st === 'ready' ? 'var(--warning)' : st === 'active' ? 'var(--primary)' : 'var(--muted-foreground)'}; font-weight:${st === 'locked' ? 400 : 700};">${st === 'claimed' ? '✓' : st === 'ready' ? 'Claim' : st === 'active' ? 'Next' : `${r.xp} XP`}</span>`;
+        const subText = st === 'claimed'
+          ? (isRunning ? 'Now ✓' : '✓')
+          : st === 'ready'
+            ? 'Claim'
+            : `${r.xp} XP`;
+        const subColor = st === 'claimed'
+          ? (isRunning ? 'var(--primary)' : 'var(--success)')
+          : st === 'ready'
+            ? 'var(--warning)'
+            : 'var(--muted-foreground)';
+        btn.innerHTML = `<span class="text-xs font-bold tabular-nums">${topLabel}${r.isMilestone ? ' <span style="color:var(--warning)">★</span>' : ''}</span><span class="text-xs" style="color:${subColor}; font-weight:${st === 'locked' ? 400 : 700};">${subText}</span>`;
         btn.addEventListener('click', () => openRewardModal(r.day));
         return btn;
       }
@@ -2104,6 +2182,7 @@
       function updateEditPreview() {
         const d = parseLocalDateTime(document.getElementById('edit-date').value, document.getElementById('edit-time').value);
         document.getElementById('edit-preview-end').textContent = d ? formatDateTime(new Date(d.getTime() + TOTAL_MS)) : '—';
+        document.getElementById('edit-preview-100').textContent = d ? formatDateTime(new Date(d.getTime() + BIG100_MS)) : '—';
       }
 
       // ─── BREATHING TIMER ───────────────────────────────────────────────────
